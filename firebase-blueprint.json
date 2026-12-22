@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User location address, reminder preferences, clean streak, and app exploration milestones.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "neighborhoodZone": {
+          "type": "string",
+          "enum": ["Chennai_Central", "Bengaluru_East", "Mumbai_West", "Delhi_South", "Hyderabad_West", "Kochi_Central", "Pune_West", "Kolkata_East", "Ahmedabad_West"],
+          "description": "Assigned Indian municipal waste collection zone"
+        },
+        "streetAddress": { "type": "string", "description": "Saved GPS or curbside address" },
+        "remindersEnabled": { "type": "boolean", "description": "Whether bin reminders are enabled" },
+        "cleanStreakDays": { "type": "integer", "description": "Consecutive segregated handover or civic days" },
+        "lastStreakDate": { "type": "string", "description": "ISO date of last clean streak check-in" },
+        "exploredTabs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "App sections visited to unlock Explorer Eco-Points"
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "neighborhoodZone", "streetAddress", "remindersEnabled", "createdAt", "updatedAt"]
+    },
+    "WasteReport": {
+      "title": "WasteReport",
+      "description": "User-submitted dumping, overflowing bin, burning, or drain blockage report with photo proof and voice note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporter user UID" },
+        "issueType": {
+          "type": "string",
+          "enum": ["OPEN_DUMPING", "OVERFLOWING_BIN", "GARBAGE_BURNING", "DRAIN_BLOCKAGE", "MISSED_PICKUP", "ILLEGAL_DUMPING", "DAMAGED_BIN"],
+          "description": "Type of sanitation issue"
+        },
+        "location": { "type": "string", "description": "Street, GPS coordinates, or landmark location" },
+        "description": { "type": "string", "description": "Detailed issue description" },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Urgency level"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["REPORTED", "IN_PROGRESS", "CLEANED", "OPEN", "RESOLVED"],
+          "description": "Report resolution status managed by the Sanitary Supervisor"
+        },
+        "anonymous": { "type": "boolean", "description": "Whether reporter name stays anonymous" },
+        "beforePhotoUri": { "type": "string", "description": "Local URI fallback of attached dumping photo" },
+        "afterPhotoUri": { "type": "string", "description": "Resolved photo URI" },
+        "photoData": { "type": "string", "description": "Compressed JPEG Base64 data URI synced to Supervisor" },
+        "voiceNoteData": { "type": "string", "description": "AAC voice note Base64 data URI (up to 30s)" },
+        "voiceNoteDurationSec": { "type": "integer", "description": "Duration of attached voice note in seconds" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "issueType", "location", "description", "severity", "status", "createdAt", "updatedAt"]
+    },
+    "WasteLog": {
+      "title": "WasteLog",
+      "description": "Eco-Points earned from civic reports, home composting, scrap pickup requests, and community posts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "stream": {
+          "type": "string",
+          "enum": ["RECYCLING", "COMPOST", "GENERAL", "EWASTE", "CIVIC_REPORT", "EXPLORER", "SCRAP", "COMMUNITY"],
+          "description": "Eco-Points activity category"
+        },
+        "itemLabel": { "type": "string", "description": "Activity description" },
+        "weightKg": { "type": "number", "description": "Logged weight or unit metric" },
+        "ecoPoints": { "type": "integer", "description": "Earned eco points" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["userId", "stream", "itemLabel", "weightKg", "ecoPoints", "createdAt"]
+    },
+    "ScrapPickupRequest": {
+      "title": "ScrapPickupRequest",
+      "description": "Citizen dry scrap pickup request logged when contacting a local scrap dealer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "itemsSummary": { "type": "string", "description": "Selected dry scrap categories (Paper, Plastic, Iron, Cardboard)" },
+        "bagSize": { "type": "string", "enum": ["SMALL", "MEDIUM", "LARGE"], "description": "Estimated scrap bundle size" },
+        "address": { "type": "string", "description": "Pickup street address" },
+        "dealerId": { "type": "string", "description": "Selected local scrap dealer ID" },
+        "dealerName": { "type": "string", "description": "Selected local scrap dealer name" },
+        "dealerPhone": { "type": "string", "description": "Dealer contact phone (empty if unlisted on OpenStreetMap)" },
+        "status": { "type": "string", "enum": ["REQUESTED"], "description": "Request status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["userId", "itemsSummary", "bagSize", "address", "dealerId", "dealerName", "dealerPhone", "status", "createdAt"]
+    },
+    "CivicStanding": {
+      "title": "CivicStanding",
+      "description": "Publicly readable per-user civic leaderboard standing synced automatically from real Eco-Points and actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "displayName": { "type": "string", "description": "Resident display name" },
+        "streetName": { "type": "string", "description": "Resident street or area" },
+        "ecoPoints": { "type": "integer", "description": "Total earned Eco-Points" },
+        "cleanStreakDays": { "type": "integer", "description": "Active clean segregation streak days" },
+        "pickupsCompleted": { "type": "integer", "description": "Completed scrap or recycling actions" },
+        "reportsCount": { "type": "integer", "description": "Dumping reports submitted" },
+        "cleanedSpotsCount": { "type": "integer", "description": "Reports marked cleaned by Supervisor" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "streetName", "ecoPoints", "cleanStreakDays", "pickupsCompleted", "reportsCount", "cleanedSpotsCount", "updatedAt"]
+    },
+    "DispatchReport": {
+      "title": "DispatchReport",
+      "description": "Real-time dumping and sanitation report queue connecting citizens with the authorized Sanitary Supervisor.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporter UID" },
+        "reporterLabel": { "type": "string", "description": "Resident name or Anonymous Resident" },
+        "neighborhoodZone": {
+          "type": "string",
+          "enum": ["Chennai_Central", "Bengaluru_East", "Mumbai_West", "Delhi_South", "Hyderabad_West", "Kochi_Central", "Pune_West", "Kolkata_East", "Ahmedabad_West"],
+          "description": "Zone where reported"
+        },
+        "issueType": {
+          "type": "string",
+          "enum": ["OPEN_DUMPING", "OVERFLOWING_BIN", "GARBAGE_BURNING", "DRAIN_BLOCKAGE", "MISSED_PICKUP", "ILLEGAL_DUMPING", "DAMAGED_BIN"],
+          "description": "Issue category"
+        },
+        "location": { "type": "string", "description": "GPS or street landmark" },
+        "description": { "type": "string", "description": "Report details" },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Priority" },
+        "status": { "type": "string", "enum": ["REPORTED", "IN_PROGRESS", "CLEANED", "OPEN", "RESOLVED"], "description": "Resolution status" },
+        "anonymous": { "type": "boolean", "description": "Anonymous flag" },
+        "beforePhotoUri": { "type": "string", "description": "Before photo URI" },
+        "afterPhotoUri": { "type": "string", "description": "After photo URI" },
+        "photoData": { "type": "string", "description": "Compressed JPEG Base64 data URI" },
+        "voiceNoteData": { "type": "string", "description": "AAC voice note Base64 data URI" },
+        "voiceNoteDurationSec": { "type": "integer", "description": "Duration in seconds" },
+        "assignedToId": { "type": "string", "description": "Supervisor UID" },
+        "assignedToName": { "type": "string", "description": "Supervisor name" },
+        "resolutionNote": { "type": "string", "description": "Supervisor note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "reporterLabel", "neighborhoodZone", "issueType", "location", "description", "severity", "status", "anonymous", "assignedToId", "assignedToName", "resolutionNote", "createdAt", "updatedAt"]
+    },
+    "WardBroadcast": {
+      "title": "WardBroadcast",
+      "description": "Real-time cloud alerts published by the Sanitary Supervisor to citizens.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Supervisor UID" },
+        "authorName": { "type": "string", "description": "Supervisor name" },
+        "authorRole": { "type": "string", "enum": ["LOCAL_REP", "SUPERVISOR"], "description": "Sender role" },
+        "neighborhoodZone": {
+          "type": "string",
+          "enum": ["Chennai_Central", "Bengaluru_East", "Mumbai_West", "Delhi_South", "Hyderabad_West", "Kochi_Central", "Pune_West", "Kolkata_East", "Ahmedabad_West"],
+          "description": "Target municipal zone"
+        },
+        "title": { "type": "string", "description": "Short alert headline" },
+        "message": { "type": "string", "description": "Broadcast details" },
+        "priority": { "type": "string", "enum": ["INFO", "URGENT"], "description": "Alert urgency" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "neighborhoodZone", "title", "message", "priority", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Positive civic action photo post shared on the Community Feed.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Poster UID" },
+        "authorName": { "type": "string", "description": "Poster display name" },
+        "wardOrStreet": { "type": "string", "description": "Street or ward label" },
+        "tag": { "type": "string", "enum": ["Segregation", "CleanStreet", "Composting"], "description": "Civic action tag" },
+        "caption": { "type": "string", "description": "Short bilingual or plain caption" },
+        "photoData": { "type": "string", "description": "Compressed JPEG Base64 data URI" },
+        "likesCount": { "type": "integer", "description": "Clap / Appreciate count" },
+        "likedBy": { "type": "array", "items": { "type": "string" }, "description": "List of UIDs who appreciated" },
+        "commentsCount": { "type": "integer", "description": "Total comments count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["authorId", "authorName", "wardOrStreet", "tag", "caption", "likesCount", "likedBy", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Encouragement comment or quick praise chip on a Community Feed post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent post ID" },
+        "authorId": { "type": "string", "description": "Comment author UID" },
+        "authorName": { "type": "string", "description": "Comment author name" },
+        "text": { "type": "string", "description": "Congratulation or praise text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "createdAt"]
+    },
+    "PublicDustbin": {
+      "title": "PublicDustbin",
+      "description": "Citizen-reported public dustbin location shared on the Nearby Dustbins map.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "description": "UID of the citizen or admin who pinned the dustbin" },
+        "binType": { "type": "string", "enum": ["WET", "DRY", "MIXED"], "description": "Dustbin waste category" },
+        "latitude": { "type": "number", "description": "GPS latitude" },
+        "longitude": { "type": "number", "description": "GPS longitude" },
+        "note": { "type": "string", "description": "Optional street landmark note" },
+        "areaLabel": { "type": "string", "description": "Short area or address label" },
+        "photoData": { "type": "string", "description": "Compressed JPEG Base64 data URI of the dustbin" },
+        "overflowPhotoData": { "type": "string", "description": "Optional photo showing overflow condition" },
+        "status": { "type": "string", "enum": ["NORMAL", "OVERFLOWING"], "description": "Bin fill status" },
+        "isOfficial": { "type": "boolean", "description": "True if added by municipal admin" },
+        "reportedBy": { "type": "string", "description": "UID of the citizen who last reported overflow" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last status update" }
+      },
+      "required": ["createdBy", "binType", "latitude", "longitude", "note", "areaLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User location, streak, exploration milestones, and reminder preferences."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/WasteReport" },
+      "description": "Dumping and sanitation reports scoped to the user."
+    },
+    "/users/{userId}/wasteLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WasteLog" },
+      "description": "Eco-Points logs scoped to the user."
+    },
+    "/users/{userId}/scrapRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ScrapPickupRequest" },
+      "description": "Dry scrap pickup requests scoped to the user."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/CivicStanding" },
+      "description": "Live community leaderboard standings across signed-in citizens and streets."
+    },
+    "/dispatchReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DispatchReport" },
+      "description": "Real-time dumping report queue connecting citizens with the Sanitary Supervisor."
+    },
+    "/wardBroadcasts/{alertId}": {
+      "schema": { "$ref": "#/entities/WardBroadcast" },
+      "description": "Live municipal notices from Supervisor to citizens."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Community Feed positive civic action posts."
+    },
+    "/communityPosts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityComment" },
+      "description": "Encouragement comments on a Community Feed post."
+    },
+    "/publicDustbins/{binId}": {
+      "schema": { "$ref": "#/entities/PublicDustbin" },
+      "description": "Shared citizen-pinned public dustbins shown on the Nearby Dustbins map."
+    }
+  }
+}

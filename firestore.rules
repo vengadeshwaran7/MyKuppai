@@ -1,0 +1,1514 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             'email' in request.auth.token &&
+             request.auth.token.email == 'vengadeshwaran7@gmail.com';
+    }
+
+    // Strict Supervisor-only admin role (Sanitation Worker / Collector role removed)
+    function isAdmin() {
+      return isBootstrappedAdmin();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidZone(zone) {
+      return zone in [
+        'Chennai_Central', 'Bengaluru_East', 'Mumbai_West',
+        'Delhi_South', 'Hyderabad_West', 'Kochi_Central',
+        'Pune_West', 'Kolkata_East', 'Ahmedabad_West'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.neighborhoodZone is string &&
+             isValidZone(data.neighborhoodZone) &&
+             data.streetAddress is string &&
+             data.streetAddress.size() <= 160 &&
+             data.remindersEnabled is bool &&
+             (!('cleanStreakDays' in data) || (data.cleanStreakDays is int && data.cleanStreakDays >= 0 && data.cleanStreakDays <= 3650)) &&
+             (!('lastStreakDate' in data) || (data.lastStreakDate is string && data.lastStreakDate.size() <= 20)) &&
+             (!('exploredTabs' in data) || (data.exploredTabs is list && data.exploredTabs.size() <= 12)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWasteReport(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.issueType in [
+               'OPEN_DUMPING', 'OVERFLOWING_BIN', 'GARBAGE_BURNING', 'DRAIN_BLOCKAGE',
+               'MISSED_PICKUP', 'ILLEGAL_DUMPING', 'DAMAGED_BIN',
+               'STREETLIGHT_ISSUE', 'WATER_LEAK'
+             ] &&
+             data.location is string &&
+             data.location.size() >= 3 &&
+             data.location.size() <= 160 &&
+             data.description is string &&
+             data.description.size() >= 2 &&
+             data.description.size() <= 400 &&
+             data.severity in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.status in ['REPORTED', 'IN_PROGRESS', 'CLEANED', 'OPEN', 'RESOLVED'] &&
+             (!('anonymous' in data) || data.anonymous is bool) &&
+             (!('beforePhotoUri' in data) || (data.beforePhotoUri is string && data.beforePhotoUri.size() <= 400)) &&
+             (!('afterPhotoUri' in data) || (data.afterPhotoUri is string && data.afterPhotoUri.size() <= 400)) &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('afterPhotoData' in data) || (data.afterPhotoData is string && data.afterPhotoData.size() <= 200000)) &&
+             (!('voiceNoteData' in data) || (data.voiceNoteData is string && data.voiceNoteData.size() <= 250000)) &&
+             (!('voiceNoteDurationSec' in data) || (data.voiceNoteDurationSec is int && data.voiceNoteDurationSec >= 0 && data.voiceNoteDurationSec <= 35)) &&
+             (!('aiWasteType' in data) || (data.aiWasteType is string && data.aiWasteType.size() <= 80)) &&
+             (!('aiSeverityScore' in data) || (data.aiSeverityScore is int && data.aiSeverityScore >= 0 && data.aiSeverityScore <= 100)) &&
+             (!('aiRoutedAuthority' in data) || (data.aiRoutedAuthority is string && data.aiRoutedAuthority.size() <= 100)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWasteLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.stream in ['RECYCLING', 'COMPOST', 'GENERAL', 'EWASTE', 'CIVIC_REPORT', 'EXPLORER', 'SCRAP', 'COMMUNITY'] &&
+             data.itemLabel is string &&
+             data.itemLabel.size() >= 2 &&
+             data.itemLabel.size() <= 80 &&
+             data.weightKg is number &&
+             data.weightKg > 0 &&
+             data.weightKg <= 200 &&
+             data.ecoPoints is int &&
+             data.ecoPoints >= 1 &&
+             data.ecoPoints <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidScrapPickupRequest(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.itemsSummary is string &&
+             data.itemsSummary.size() >= 2 &&
+             data.itemsSummary.size() <= 200 &&
+             data.bagSize in ['SMALL', 'MEDIUM', 'LARGE'] &&
+             data.address is string &&
+             data.address.size() >= 3 &&
+             data.address.size() <= 160 &&
+             data.dealerId is string &&
+             data.dealerId.size() >= 1 &&
+             data.dealerId.size() <= 80 &&
+             data.dealerName is string &&
+             data.dealerName.size() >= 2 &&
+             data.dealerName.size() <= 100 &&
+             data.dealerPhone is string &&
+             data.dealerPhone.size() >= 0 &&
+             data.dealerPhone.size() <= 24 &&
+             data.status == 'REQUESTED' &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCivicStanding(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.streetName is string &&
+             data.streetName.size() <= 160 &&
+             data.ecoPoints is int &&
+             data.ecoPoints >= 0 &&
+             data.ecoPoints <= 500000 &&
+             data.cleanStreakDays is int &&
+             data.cleanStreakDays >= 0 &&
+             data.cleanStreakDays <= 3650 &&
+             data.pickupsCompleted is int &&
+             data.pickupsCompleted >= 0 &&
+             data.pickupsCompleted <= 10000 &&
+             data.reportsCount is int &&
+             data.reportsCount >= 0 &&
+             data.reportsCount <= 10000 &&
+             data.cleanedSpotsCount is int &&
+             data.cleanedSpotsCount >= 0 &&
+             data.cleanedSpotsCount <= 10000 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDispatchReport(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.reporterLabel is string &&
+             data.reporterLabel.size() >= 1 &&
+             data.reporterLabel.size() <= 80 &&
+             data.neighborhoodZone is string &&
+             isValidZone(data.neighborhoodZone) &&
+             data.issueType in [
+               'OPEN_DUMPING', 'OVERFLOWING_BIN', 'GARBAGE_BURNING', 'DRAIN_BLOCKAGE',
+               'MISSED_PICKUP', 'ILLEGAL_DUMPING', 'DAMAGED_BIN',
+               'STREETLIGHT_ISSUE', 'WATER_LEAK'
+             ] &&
+             data.location is string &&
+             data.location.size() >= 3 &&
+             data.location.size() <= 160 &&
+             data.description is string &&
+             data.description.size() >= 2 &&
+             data.description.size() <= 400 &&
+             data.severity in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.status in ['REPORTED', 'IN_PROGRESS', 'CLEANED', 'OPEN', 'RESOLVED'] &&
+             data.anonymous is bool &&
+             (!('beforePhotoUri' in data) || (data.beforePhotoUri is string && data.beforePhotoUri.size() <= 400)) &&
+             (!('afterPhotoUri' in data) || (data.afterPhotoUri is string && data.afterPhotoUri.size() <= 400)) &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('afterPhotoData' in data) || (data.afterPhotoData is string && data.afterPhotoData.size() <= 200000)) &&
+             (!('voiceNoteData' in data) || (data.voiceNoteData is string && data.voiceNoteData.size() <= 250000)) &&
+             (!('voiceNoteDurationSec' in data) || (data.voiceNoteDurationSec is int && data.voiceNoteDurationSec >= 0 && data.voiceNoteDurationSec <= 35)) &&
+             (!('aiWasteType' in data) || (data.aiWasteType is string && data.aiWasteType.size() <= 80)) &&
+             (!('aiSeverityScore' in data) || (data.aiSeverityScore is int && data.aiSeverityScore >= 0 && data.aiSeverityScore <= 100)) &&
+             (!('aiRoutedAuthority' in data) || (data.aiRoutedAuthority is string && data.aiRoutedAuthority.size() <= 100)) &&
+             (!('aiVerificationStatus' in data) || (data.aiVerificationStatus is string && data.aiVerificationStatus.size() <= 40)) &&
+             (!('aiVerificationReason' in data) || (data.aiVerificationReason is string && data.aiVerificationReason.size() <= 240)) &&
+             (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+             (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+             data.assignedToId is string &&
+             data.assignedToId.size() <= 128 &&
+             data.assignedToName is string &&
+             data.assignedToName.size() <= 80 &&
+             data.resolutionNote is string &&
+             data.resolutionNote.size() <= 300 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWardBroadcast(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 80 &&
+             data.authorRole in ['LOCAL_REP', 'SUPERVISOR'] &&
+             data.neighborhoodZone is string &&
+             isValidZone(data.neighborhoodZone) &&
+             data.title is string &&
+             data.title.size() >= 3 &&
+             data.title.size() <= 80 &&
+             data.message is string &&
+             data.message.size() >= 5 &&
+             data.message.size() <= 300 &&
+             data.priority in ['INFO', 'URGENT'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string &&
+             data.authorId.size() >= 1 &&
+             data.authorId.size() <= 128 &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 80 &&
+             (!('authorRole' in data) || data.authorRole in ['Citizen', 'Volunteer', 'Admin']) &&
+             (!('authorPhotoUrl' in data) || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 512)) &&
+             data.wardOrStreet is string &&
+             data.wardOrStreet.size() <= 160 &&
+             data.tag in ['Segregation', 'CleanStreet', 'Composting', 'CleanupDrive', 'OverflowingBin', 'RecyclingTip', 'Announcement'] &&
+             data.caption is string &&
+             data.caption.size() >= 2 &&
+             data.caption.size() <= 500 &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('beforePhotoData' in data) || (data.beforePhotoData is string && data.beforePhotoData.size() <= 200000)) &&
+             (!('voiceNoteData' in data) || (data.voiceNoteData is string && data.voiceNoteData.size() <= 250000)) &&
+             (!('voiceNoteDurationSec' in data) || (data.voiceNoteDurationSec is int && data.voiceNoteDurationSec >= 0 && data.voiceNoteDurationSec <= 35)) &&
+             data.likesCount is int &&
+             data.likesCount >= 0 &&
+             data.likesCount <= 100000 &&
+             data.likedBy is list &&
+             data.likedBy.size() <= 5000 &&
+             data.likesCount == data.likedBy.size() &&
+             data.commentsCount is int &&
+             data.commentsCount >= 0 &&
+             data.commentsCount <= 100000 &&
+             (!('sharesCount' in data) || (data.sharesCount is int && data.sharesCount >= 0 && data.sharesCount <= 100000)) &&
+             (!('reported' in data) || data.reported is bool) &&
+             (!('reportedBy' in data) || (data.reportedBy is string && data.reportedBy.size() <= 128)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCommunityComment(data, postId) {
+      return data.postId is string &&
+             data.postId == postId &&
+             isValidId(data.postId) &&
+             data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 80 &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 280 &&
+             (!('voiceNoteData' in data) || (data.voiceNoteData is string && data.voiceNoteData.size() <= 250000)) &&
+             (!('voiceNoteDurationSec' in data) || (data.voiceNoteDurationSec is int && data.voiceNoteDurationSec >= 0 && data.voiceNoteDurationSec <= 35)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidPublicDustbin(data) {
+      return data.createdBy is string &&
+             data.createdBy.size() >= 1 &&
+             data.createdBy.size() <= 128 &&
+             data.binType in ['WET', 'DRY', 'MIXED'] &&
+             data.latitude is number &&
+             data.latitude >= -90 &&
+             data.latitude <= 90 &&
+             data.longitude is number &&
+             data.longitude >= -180 &&
+             data.longitude <= 180 &&
+             data.note is string &&
+             data.note.size() <= 160 &&
+             data.areaLabel is string &&
+             data.areaLabel.size() <= 120 &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('overflowPhotoData' in data) || (data.overflowPhotoData is string && data.overflowPhotoData.size() <= 200000)) &&
+             (!('status' in data) || data.status in ['NORMAL', 'OVERFLOWING']) &&
+             (!('isOfficial' in data) || data.isOfficial is bool) &&
+             (!('reportedBy' in data) || (data.reportedBy is string && data.reportedBy.size() <= 128)) &&
+             (!('ratingSum' in data) || (data.ratingSum is int && data.ratingSum >= 0 && data.ratingSum <= 5000000)) &&
+             (!('ratingCount' in data) || (data.ratingCount is int && data.ratingCount >= 0 && data.ratingCount <= 1000000)) &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'neighborhoodZone', 'streetAddress', 'remindersEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'neighborhoodZone', 'streetAddress', 'remindersEnabled', 'cleanStreakDays', 'lastStreakDate', 'exploredTabs', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'neighborhoodZone', 'streetAddress', 'remindersEnabled', 'cleanStreakDays', 'lastStreakDate', 'exploredTabs', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /reports/{reportId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(reportId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reportId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'issueType', 'location', 'description', 'severity', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'issueType', 'location', 'description', 'severity', 'status', 'anonymous', 'beforePhotoUri', 'afterPhotoUri', 'photoData', 'afterPhotoData', 'voiceNoteData', 'voiceNoteDurationSec', 'aiWasteType', 'aiSeverityScore', 'aiRoutedAuthority', 'createdAt', 'updatedAt']) &&
+                         incoming().status in ['REPORTED', 'OPEN'] &&
+                         isValidWasteReport(incoming(), userId);
+
+        // Only the authorized Supervisor (isAdmin()) can change report status or resolution proof.
+        allow update: if (isOwner(userId) || isAdmin()) &&
+                         isValidId(reportId) &&
+                         isValidWasteReport(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           (
+                             isAdmin() &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'afterPhotoUri', 'afterPhotoData', 'updatedAt'])
+                           ) ||
+                           (
+                             isOwner(userId) &&
+                             existing().status in ['REPORTED', 'OPEN'] &&
+                             incoming().status == existing().status &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['location', 'description', 'severity', 'anonymous', 'beforePhotoUri', 'photoData', 'voiceNoteData', 'voiceNoteDurationSec', 'aiWasteType', 'aiSeverityScore', 'aiRoutedAuthority', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(reportId);
+      }
+
+      match /wasteLogs/{logId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(logId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'stream', 'itemLabel', 'weightKg', 'ecoPoints', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'stream', 'itemLabel', 'weightKg', 'ecoPoints', 'createdAt']) &&
+                         isValidWasteLog(incoming(), userId) &&
+                         (
+                           (isOwner(userId) && incoming().stream != 'SCRAP') ||
+                           (isAdmin() && incoming().stream == 'SCRAP' && incoming().ecoPoints == 15)
+                         );
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /scrapRequests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(requestId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(requestId) &&
+                         incoming().keys().hasAll(['userId', 'itemsSummary', 'bagSize', 'address', 'dealerId', 'dealerName', 'dealerPhone', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'itemsSummary', 'bagSize', 'address', 'dealerId', 'dealerName', 'dealerPhone', 'status', 'createdAt']) &&
+                         isValidScrapPickupRequest(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(requestId);
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+
+      allow create, update: if isOwner(userId) &&
+                               isValidId(userId) &&
+                               incoming().keys().hasAll(['userId', 'displayName', 'streetName', 'ecoPoints', 'cleanStreakDays', 'pickupsCompleted', 'reportsCount', 'cleanedSpotsCount', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['userId', 'displayName', 'streetName', 'ecoPoints', 'cleanStreakDays', 'pickupsCompleted', 'reportsCount', 'cleanedSpotsCount', 'updatedAt']) &&
+                               isValidCivicStanding(incoming(), userId);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /dispatchReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'reporterLabel', 'neighborhoodZone', 'issueType', 'location', 'description', 'severity', 'status', 'anonymous', 'assignedToId', 'assignedToName', 'resolutionNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'reporterLabel', 'neighborhoodZone', 'issueType', 'location', 'description', 'severity', 'status', 'anonymous', 'beforePhotoUri', 'afterPhotoUri', 'photoData', 'afterPhotoData', 'voiceNoteData', 'voiceNoteDurationSec', 'assignedToId', 'assignedToName', 'resolutionNote', 'aiWasteType', 'aiSeverityScore', 'aiRoutedAuthority', 'aiVerificationStatus', 'aiVerificationReason', 'latitude', 'longitude', 'createdAt', 'updatedAt']) &&
+                       incoming().status in ['REPORTED', 'OPEN'] &&
+                       incoming().assignedToId == '' &&
+                       incoming().assignedToName == '' &&
+                       isValidDispatchReport(incoming());
+
+      // Only the authorized Supervisor (isAdmin()) updates dispatch status / resolution note.
+      allow update: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isValidDispatchReport(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'afterPhotoUri', 'afterPhotoData', 'assignedToId', 'assignedToName', 'resolutionNote', 'aiVerificationStatus', 'aiVerificationReason', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().userId == request.auth.uid &&
+                           existing().status in ['REPORTED', 'OPEN'] &&
+                           incoming().status == existing().status &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['location', 'description', 'severity', 'anonymous', 'reporterLabel', 'beforePhotoUri', 'photoData', 'voiceNoteData', 'voiceNoteDurationSec', 'aiWasteType', 'aiSeverityScore', 'aiRoutedAuthority', 'latitude', 'longitude', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(reportId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /wardBroadcasts/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(alertId) &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'authorRole', 'neighborhoodZone', 'title', 'message', 'priority', 'createdAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'authorRole', 'neighborhoodZone', 'title', 'message', 'priority', 'createdAt']) &&
+                       isValidWardBroadcast(incoming());
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(alertId);
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'wardOrStreet', 'tag', 'caption', 'likesCount', 'likedBy', 'commentsCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'authorRole', 'authorPhotoUrl', 'wardOrStreet', 'tag', 'caption', 'photoData', 'beforePhotoData', 'voiceNoteData', 'voiceNoteDurationSec', 'likesCount', 'likedBy', 'commentsCount', 'sharesCount', 'reported', 'reportedBy', 'createdAt', 'updatedAt']) &&
+                       (!('authorRole' in incoming()) || incoming().authorRole != 'Admin' || isAdmin()) &&
+                       (!('sharesCount' in incoming()) || incoming().sharesCount == 0) &&
+                       (!('reported' in incoming()) || incoming().reported == false) &&
+                       incoming().likesCount == 0 &&
+                       incoming().likedBy.size() == 0 &&
+                       incoming().commentsCount == 0 &&
+                       isValidCommunityPost(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidCommunityPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['likedBy', 'likesCount', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt']) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['sharesCount', 'updatedAt']) &&
+                           incoming().sharesCount == existing().get('sharesCount', 0) + 1
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['reported', 'reportedBy', 'updatedAt']) &&
+                           incoming().reported == true &&
+                           incoming().reportedBy == request.auth.uid
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(postId) && (existing().authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(commentId);
+        allow list: if isSignedIn() && isValidId(postId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(commentId) &&
+                         incoming().keys().hasAll(['postId', 'authorId', 'authorName', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['postId', 'authorId', 'authorName', 'text', 'voiceNoteData', 'voiceNoteDurationSec', 'createdAt']) &&
+                         isValidCommunityComment(incoming(), postId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(commentId) && (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /publicDustbins/{binId} {
+      allow get: if isSignedIn() && isValidId(binId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(binId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll(['createdBy', 'binType', 'latitude', 'longitude', 'note', 'areaLabel', 'createdAt']) &&
+                       incoming().keys().hasOnly(['createdBy', 'binType', 'latitude', 'longitude', 'note', 'areaLabel', 'photoData', 'overflowPhotoData', 'status', 'isOfficial', 'reportedBy', 'createdAt', 'updatedAt']) &&
+                       (!('isOfficial' in incoming()) || incoming().isOfficial == false || isAdmin()) &&
+                       (!('status' in incoming()) || incoming().status == 'NORMAL') &&
+                       isValidPublicDustbin(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(binId) &&
+                       isValidPublicDustbin(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           incoming().status == 'OVERFLOWING' &&
+                           incoming().reportedBy == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'overflowPhotoData', 'reportedBy', 'updatedAt'])
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['ratingSum', 'ratingCount', 'updatedAt'])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'overflowPhotoData', 'reportedBy', 'binType', 'note', 'areaLabel', 'photoData', 'isOfficial', 'ratingSum', 'ratingCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(binId) && (existing().createdBy == request.auth.uid || isAdmin());
+
+      match /ratings/{userId} {
+        allow get, list: if isSignedIn() && isValidId(binId);
+        allow create, update: if isOwner(userId) &&
+                                 isValidId(binId) &&
+                                 isValidId(userId) &&
+                                 incoming().userId == request.auth.uid &&
+                                 incoming().binId == binId &&
+                                 incoming().stars is int &&
+                                 incoming().stars >= 1 &&
+                                 incoming().stars <= 5 &&
+                                 incoming().note is string &&
+                                 incoming().note.size() <= 160;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    function canAccessChatThread(threadId) {
+      return isSignedIn() &&
+             isValidId(threadId) &&
+             (isAdmin() || threadId == 'ward_community' || threadId == 'direct_' + request.auth.uid);
+    }
+
+    function isUserChatBanned(uid) {
+      return exists(/databases/$(database)/documents/chatBans/$(uid));
+    }
+
+    function isChatThreadLocked(threadId) {
+      return exists(/databases/$(database)/documents/chatThreads/$(threadId)) &&
+             get(/databases/$(database)/documents/chatThreads/$(threadId)).data.locked == true;
+    }
+
+    function isValidChatThread(data, threadId) {
+      return data.threadType in ['COMMUNITY', 'DIRECT'] &&
+             data.ownerId is string &&
+             data.ownerId.size() >= 1 &&
+             data.ownerId.size() <= 128 &&
+             data.ownerName is string &&
+             data.ownerName.size() >= 1 &&
+             data.ownerName.size() <= 80 &&
+             data.lastMessagePreview is string &&
+             data.lastMessagePreview.size() <= 160 &&
+             data.lastSenderId is string &&
+             data.lastSenderId.size() <= 128 &&
+             data.lastSenderName is string &&
+             data.lastSenderName.size() <= 80 &&
+             data.lastSenderIsAdmin is bool &&
+             data.locked is bool &&
+             data.unreadByAdmin is int &&
+             data.unreadByAdmin >= 0 &&
+             data.unreadByAdmin <= 100000 &&
+             data.unreadByOwner is int &&
+             data.unreadByOwner >= 0 &&
+             data.unreadByOwner <= 100000 &&
+             data.reportedCount is int &&
+             data.reportedCount >= 0 &&
+             data.reportedCount <= 100000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time &&
+             (threadId != 'ward_community' || data.threadType == 'COMMUNITY');
+    }
+
+    function isValidChatMessage(data, threadId) {
+      return data.threadId is string &&
+             data.threadId == threadId &&
+             isValidId(data.threadId) &&
+             data.senderId is string &&
+             data.senderId == request.auth.uid &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 80 &&
+             data.senderIsAdmin is bool &&
+             data.messageType in ['TEXT', 'IMAGE', 'VOICE'] &&
+             data.text is string &&
+             data.text.size() <= 500 &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('voiceNoteData' in data) || (data.voiceNoteData is string && data.voiceNoteData.size() <= 250000)) &&
+             (!('voiceNoteDurationSec' in data) || (data.voiceNoteDurationSec is int && data.voiceNoteDurationSec >= 0 && data.voiceNoteDurationSec <= 35)) &&
+             (!('replyToPreview' in data) || (data.replyToPreview is string && data.replyToPreview.size() <= 120)) &&
+             data.reported is bool &&
+             data.reportReason is string &&
+             data.reportReason.size() <= 200 &&
+             data.reportedBy is string &&
+             data.reportedBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidChatReport(data) {
+      return data.threadId is string &&
+             isValidId(data.threadId) &&
+             data.messageId is string &&
+             isValidId(data.messageId) &&
+             data.reporterId is string &&
+             data.reporterId.size() >= 1 &&
+             data.reporterId.size() <= 128 &&
+             data.reporterName is string &&
+             data.reporterName.size() >= 1 &&
+             data.reporterName.size() <= 80 &&
+             data.senderId is string &&
+             data.senderId.size() >= 1 &&
+             data.senderId.size() <= 128 &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 80 &&
+             data.messagePreview is string &&
+             data.messagePreview.size() <= 200 &&
+             data.reason is string &&
+             data.reason.size() >= 2 &&
+             data.reason.size() <= 200 &&
+             data.status in ['OPEN', 'DISMISSED', 'REMOVED'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /chatThreads/{threadId} {
+      allow get: if canAccessChatThread(threadId);
+      allow list: if isAdmin();
+
+      allow create: if canAccessChatThread(threadId) &&
+                       incoming().keys().hasAll(['threadType', 'ownerId', 'ownerName', 'lastMessagePreview', 'lastSenderId', 'lastSenderName', 'lastSenderIsAdmin', 'locked', 'unreadByAdmin', 'unreadByOwner', 'reportedCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['threadType', 'ownerId', 'ownerName', 'lastMessagePreview', 'lastSenderId', 'lastSenderName', 'lastSenderIsAdmin', 'locked', 'unreadByAdmin', 'unreadByOwner', 'reportedCount', 'createdAt', 'updatedAt']) &&
+                       isValidChatThread(incoming(), threadId) &&
+                       (
+                         isAdmin() ||
+                         (
+                           incoming().locked == false &&
+                           incoming().lastSenderIsAdmin == false &&
+                           (
+                             (threadId == 'ward_community' && incoming().ownerId == 'ward_community') ||
+                             (threadId == 'direct_' + request.auth.uid && incoming().ownerId == request.auth.uid && incoming().threadType == 'DIRECT')
+                           )
+                         )
+                       );
+
+      allow update: if canAccessChatThread(threadId) &&
+                       isValidChatThread(incoming(), threadId) &&
+                       incoming().threadType == existing().threadType &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (
+                           incoming().locked == existing().locked &&
+                           incoming().lastSenderIsAdmin == false &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'lastSenderId', 'lastSenderName', 'lastSenderIsAdmin', 'unreadByAdmin', 'unreadByOwner', 'reportedCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(threadId);
+
+      match /messages/{messageId} {
+        allow get: if canAccessChatThread(threadId) && isValidId(messageId);
+        allow list: if canAccessChatThread(threadId);
+
+        allow create: if canAccessChatThread(threadId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['threadId', 'senderId', 'senderName', 'senderIsAdmin', 'messageType', 'text', 'reported', 'reportReason', 'reportedBy', 'createdAt']) &&
+                         incoming().keys().hasOnly(['threadId', 'senderId', 'senderName', 'senderIsAdmin', 'messageType', 'text', 'photoData', 'voiceNoteData', 'voiceNoteDurationSec', 'replyToPreview', 'reported', 'reportReason', 'reportedBy', 'createdAt']) &&
+                         isValidChatMessage(incoming(), threadId) &&
+                         (
+                           isAdmin() ||
+                           (
+                             !isUserChatBanned(request.auth.uid) &&
+                             !isChatThreadLocked(threadId) &&
+                             incoming().senderIsAdmin == false &&
+                             incoming().reported == false
+                           )
+                         );
+
+        allow update: if canAccessChatThread(threadId) &&
+                         isValidId(messageId) &&
+                         incoming().threadId == existing().threadId &&
+                         incoming().senderId == existing().senderId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           isAdmin() ||
+                           (
+                             incoming().reported == true &&
+                             incoming().reportedBy == request.auth.uid &&
+                             incoming().reportReason is string &&
+                             incoming().reportReason.size() >= 2 &&
+                             incoming().reportReason.size() <= 200 &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['reported', 'reportReason', 'reportedBy'])
+                           )
+                         );
+
+        allow delete: if canAccessChatThread(threadId) &&
+                         isValidId(messageId) &&
+                         (isAdmin() || existing().senderId == request.auth.uid);
+      }
+    }
+
+    match /chatReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (isAdmin() || existing().reporterId == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['threadId', 'messageId', 'reporterId', 'reporterName', 'senderId', 'senderName', 'messagePreview', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['threadId', 'messageId', 'reporterId', 'reporterName', 'senderId', 'senderName', 'messagePreview', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidChatReport(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(reportId) &&
+                       isValidChatReport(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    match /chatBans/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin() &&
+                               isValidId(userId) &&
+                               incoming().keys().hasAll(['userId', 'displayName', 'reason', 'bannedBy', 'createdAt']) &&
+                               incoming().keys().hasOnly(['userId', 'displayName', 'reason', 'bannedBy', 'createdAt']) &&
+                               incoming().userId == userId &&
+                               incoming().displayName is string &&
+                               incoming().displayName.size() <= 80 &&
+                               incoming().reason is string &&
+                               incoming().reason.size() <= 200 &&
+                               incoming().bannedBy == request.auth.uid &&
+                               incoming().createdAt is timestamp &&
+                               incoming().createdAt <= request.time;
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    function isValidReuseItem(data) {
+      return data.ownerId is string &&
+             data.ownerId.size() >= 1 &&
+             data.ownerId.size() <= 128 &&
+             data.ownerName is string &&
+             data.ownerName.size() >= 1 &&
+             data.ownerName.size() <= 80 &&
+             data.wardOrStreet is string &&
+             data.wardOrStreet.size() <= 160 &&
+             data.neighborhoodZone is string &&
+             isValidZone(data.neighborhoodZone) &&
+             data.category in ['BOOKS', 'CLOTHES', 'TOYS', 'VESSELS', 'OTHER'] &&
+             data.title is string &&
+             data.title.size() >= 2 &&
+             data.title.size() <= 80 &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             data.contactPhone is string &&
+             data.contactPhone.size() <= 24 &&
+             data.status in ['AVAILABLE', 'GIVEN_AWAY'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /reuseItems/{itemId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll(['ownerId', 'ownerName', 'wardOrStreet', 'neighborhoodZone', 'category', 'title', 'contactPhone', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'ownerName', 'wardOrStreet', 'neighborhoodZone', 'category', 'title', 'photoData', 'contactPhone', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().status == 'AVAILABLE' &&
+                       isValidReuseItem(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(itemId) &&
+                       (isAdmin() || existing().ownerId == request.auth.uid) &&
+                       isValidReuseItem(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(itemId) &&
+                       (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    function isValidWardSchedule(data, zoneId) {
+      return data.zoneId is string &&
+             data.zoneId == zoneId &&
+             isValidZone(data.zoneId) &&
+             data.pickupWindow is string &&
+             data.pickupWindow.size() >= 3 &&
+             data.pickupWindow.size() <= 60 &&
+             data.dailyWasteMap is map &&
+             data.dailyWasteMap.size() <= 7 &&
+             data.note is string &&
+             data.note.size() <= 160 &&
+             data.updatedBy is string &&
+             data.updatedBy.size() <= 128 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /wardSchedules/{zoneId} {
+      allow get, list: if isSignedIn();
+
+      allow create, update: if isAdmin() &&
+                               isValidZone(zoneId) &&
+                               incoming().keys().hasAll(['zoneId', 'pickupWindow', 'dailyWasteMap', 'note', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['zoneId', 'pickupWindow', 'dailyWasteMap', 'note', 'updatedBy', 'updatedAt']) &&
+                               incoming().updatedBy == request.auth.uid &&
+                               isValidWardSchedule(incoming(), zoneId);
+
+      allow delete: if isAdmin() && isValidZone(zoneId);
+    }
+
+    function isValidRewardRedemption(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userName is string &&
+             data.userName.size() >= 1 &&
+             data.userName.size() <= 80 &&
+             data.wardOrStreet is string &&
+             data.wardOrStreet.size() <= 160 &&
+             data.neighborhoodZone is string &&
+             isValidZone(data.neighborhoodZone) &&
+             data.rewardType in ['GROCERY_COUPON', 'SAPLING_BAG', 'UPI_CASHBACK'] &&
+             data.rewardTitle is string &&
+             data.rewardTitle.size() >= 2 &&
+             data.rewardTitle.size() <= 100 &&
+             data.pointsCost is int &&
+             data.pointsCost >= 100 &&
+             data.pointsCost <= 10000 &&
+             data.upiId is string &&
+             data.upiId.size() <= 100 &&
+             data.status in ['PENDING', 'APPROVED', 'FULFILLED', 'REJECTED'] &&
+             data.adminNote is string &&
+             data.adminNote.size() <= 200 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /rewardRedemptions/{redemptionId} {
+      allow get: if isSignedIn() && isValidId(redemptionId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(redemptionId) &&
+                       incoming().keys().hasAll(['userId', 'userName', 'wardOrStreet', 'neighborhoodZone', 'rewardType', 'rewardTitle', 'pointsCost', 'upiId', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'userName', 'wardOrStreet', 'neighborhoodZone', 'rewardType', 'rewardTitle', 'pointsCost', 'upiId', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().adminNote == '' &&
+                       isValidRewardRedemption(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(redemptionId) &&
+                       isValidRewardRedemption(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().pointsCost == existing().pointsCost &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(redemptionId);
+    }
+
+    function isValidOfficialContact(data) {
+      return data.district is string &&
+             data.district.size() >= 2 &&
+             data.district.size() <= 60 &&
+             data.level in ['PANCHAYAT_WARD', 'LOCAL_BODY', 'DISTRICT_COLLECTOR', 'STATE_SECRETARY'] &&
+             data.designation is string &&
+             data.designation.size() >= 2 &&
+             data.designation.size() <= 100 &&
+             data.officerName is string &&
+             data.officerName.size() <= 100 &&
+             data.localBodyName is string &&
+             data.localBodyName.size() <= 120 &&
+             data.phone is string &&
+             data.phone.size() >= 3 &&
+             data.phone.size() <= 40 &&
+             data.email is string &&
+             data.email.size() <= 120 &&
+             data.officeAddress is string &&
+             data.officeAddress.size() <= 200 &&
+             data.verified is bool &&
+             data.submittedBy is string &&
+             data.submittedBy.size() >= 1 &&
+             data.submittedBy.size() <= 128 &&
+             data.submittedByName is string &&
+             data.submittedByName.size() <= 80 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /officialContacts/{contactId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(contactId) &&
+                       incoming().keys().hasAll(['district', 'level', 'designation', 'officerName', 'localBodyName', 'phone', 'email', 'officeAddress', 'verified', 'submittedBy', 'submittedByName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['district', 'level', 'designation', 'officerName', 'localBodyName', 'phone', 'email', 'officeAddress', 'verified', 'submittedBy', 'submittedByName', 'createdAt', 'updatedAt']) &&
+                       incoming().submittedBy == request.auth.uid &&
+                       (incoming().verified == false || isAdmin()) &&
+                       isValidOfficialContact(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(contactId) &&
+                       isValidOfficialContact(incoming()) &&
+                       incoming().submittedBy == existing().submittedBy &&
+                       incoming().createdAt == existing().createdAt;
+
+      allow delete: if isSignedIn() &&
+                       isValidId(contactId) &&
+                       (isAdmin() || existing().submittedBy == request.auth.uid);
+    }
+
+    function isValidAppSettings(data) {
+      return data.donationUpiId is string &&
+             data.donationUpiId.size() <= 100 &&
+             data.donationPayeeName is string &&
+             data.donationPayeeName.size() <= 80 &&
+             data.privacyContactEmail is string &&
+             data.privacyContactEmail.size() <= 120 &&
+             data.orgName is string &&
+             data.orgName.size() <= 100 &&
+             data.updatedBy is string &&
+             data.updatedBy.size() <= 128 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /appSettings/{docId} {
+      allow get, list: if isSignedIn();
+
+      allow create, update: if isAdmin() &&
+                               docId == 'public' &&
+                               incoming().keys().hasAll(['donationUpiId', 'donationPayeeName', 'privacyContactEmail', 'orgName', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['donationUpiId', 'donationPayeeName', 'privacyContactEmail', 'orgName', 'updatedBy', 'updatedAt']) &&
+                               incoming().updatedBy == request.auth.uid &&
+                               isValidAppSettings(incoming());
+
+      allow delete: if isAdmin() && docId == 'public';
+    }
+
+    function isValidScrapVerification(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userName is string &&
+             data.userName.size() >= 1 &&
+             data.userName.size() <= 80 &&
+             data.itemsSummary is string &&
+             data.itemsSummary.size() >= 2 &&
+             data.itemsSummary.size() <= 200 &&
+             data.bagSize in ['SMALL', 'MEDIUM', 'LARGE'] &&
+             data.address is string &&
+             data.address.size() >= 3 &&
+             data.address.size() <= 160 &&
+             data.dealerName is string &&
+             data.dealerName.size() <= 100 &&
+             data.photoData is string &&
+             data.photoData.size() >= 100 &&
+             data.photoData.size() <= 200000 &&
+             data.status in ['PENDING', 'VERIFIED', 'REJECTED'] &&
+             data.pointsAwarded is int &&
+             data.pointsAwarded >= 0 &&
+             data.pointsAwarded <= 15 &&
+             data.adminNote is string &&
+             data.adminNote.size() <= 200 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /scrapVerifications/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().keys().hasAll(['userId', 'userName', 'itemsSummary', 'bagSize', 'address', 'dealerName', 'photoData', 'status', 'pointsAwarded', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'userName', 'itemsSummary', 'bagSize', 'address', 'dealerName', 'photoData', 'status', 'pointsAwarded', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().pointsAwarded == 0 &&
+                       incoming().adminNote == '' &&
+                       isValidScrapVerification(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(requestId) &&
+                       isValidScrapVerification(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().photoData == existing().photoData &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'pointsAwarded', 'adminNote', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    function isWalkieChannelLocked(channelId) {
+      return exists(/databases/$(database)/documents/walkieChannels/$(channelId)) &&
+             get(/databases/$(database)/documents/walkieChannels/$(channelId)).data.locked == true;
+    }
+
+    function isValidWalkieChannel(data) {
+      return data.name is string &&
+             data.name.size() >= 2 &&
+             data.name.size() <= 60 &&
+             data.description is string &&
+             data.description.size() <= 200 &&
+             data.zoneId is string &&
+             (data.zoneId == 'ALL' || isValidZone(data.zoneId)) &&
+             data.channelCode is string &&
+             data.channelCode.size() <= 16 &&
+             data.isOfficial is bool &&
+             data.isEmergency is bool &&
+             data.locked is bool &&
+             data.createdBy is string &&
+             data.createdBy.size() >= 1 &&
+             data.createdBy.size() <= 128 &&
+             data.createdByName is string &&
+             data.createdByName.size() <= 80 &&
+             data.activeSpeakerId is string &&
+             data.activeSpeakerId.size() <= 128 &&
+             data.activeSpeakerName is string &&
+             data.activeSpeakerName.size() <= 80 &&
+             data.activeSpeakerIsAdmin is bool &&
+             (!('activeSpeakerSince' in data) || data.activeSpeakerSince == null || data.activeSpeakerSince is timestamp) &&
+             (!('activeSpeakerExpiresAt' in data) || data.activeSpeakerExpiresAt == null || data.activeSpeakerExpiresAt is timestamp) &&
+             data.lastTransmissionPreview is string &&
+             data.lastTransmissionPreview.size() <= 160 &&
+             data.lastTransmissionBy is string &&
+             data.lastTransmissionBy.size() <= 80 &&
+             data.lastTransmissionUrgent is bool &&
+             (!('lastTransmissionAt' in data) || data.lastTransmissionAt == null || data.lastTransmissionAt is timestamp) &&
+             data.transmissionCount is int &&
+             data.transmissionCount >= 0 &&
+             data.transmissionCount <= 1000000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWalkieTransmission(data, channelId) {
+      return data.channelId is string &&
+             data.channelId == channelId &&
+             isValidId(data.channelId) &&
+             data.senderId is string &&
+             data.senderId == request.auth.uid &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 80 &&
+             data.senderIsAdmin is bool &&
+             data.senderWard is string &&
+             data.senderWard.size() <= 120 &&
+             data.voiceNoteData is string &&
+             data.voiceNoteData.size() >= 100 &&
+             data.voiceNoteData.size() <= 250000 &&
+             data.voiceNoteDurationSec is int &&
+             data.voiceNoteDurationSec >= 1 &&
+             data.voiceNoteDurationSec <= 35 &&
+             data.caption is string &&
+             data.caption.size() <= 200 &&
+             data.isUrgent is bool &&
+             data.latitude is number &&
+             data.latitude >= -90 &&
+             data.latitude <= 90 &&
+             data.longitude is number &&
+             data.longitude >= -180 &&
+             data.longitude <= 180 &&
+             data.locationLabel is string &&
+             data.locationLabel.size() <= 160 &&
+             data.waveformPeaks is list &&
+             data.waveformPeaks.size() <= 40 &&
+             data.replyToId is string &&
+             data.replyToId.size() <= 128 &&
+             data.replyToSpeaker is string &&
+             data.replyToSpeaker.size() <= 80 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidWalkiePresence(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.isAdmin is bool &&
+             data.wardOrStreet is string &&
+             data.wardOrStreet.size() <= 120 &&
+             data.status in ['LISTENING', 'TALKING', 'PLAYING'] &&
+             data.lastSeenAt is timestamp &&
+             data.lastSeenAt <= request.time;
+    }
+
+    match /walkieChannels/{channelId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(channelId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().activeSpeakerId == '' &&
+                       incoming().transmissionCount == 0 &&
+                       (isAdmin() || (incoming().isOfficial == false && incoming().isEmergency == false && incoming().locked == false)) &&
+                       isValidWalkieChannel(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(channelId) &&
+                       isValidWalkieChannel(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         (
+                           !isUserChatBanned(request.auth.uid) &&
+                           existing().locked == false &&
+                           incoming().isOfficial == existing().isOfficial &&
+                           incoming().isEmergency == existing().isEmergency &&
+                           incoming().locked == existing().locked &&
+                           incoming().name == existing().name &&
+                           incoming().description == existing().description &&
+                           incoming().zoneId == existing().zoneId &&
+                           incoming().channelCode == existing().channelCode &&
+                           (
+                             // Half-duplex PTT floor acquire / release
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['activeSpeakerId', 'activeSpeakerName', 'activeSpeakerIsAdmin', 'activeSpeakerSince', 'activeSpeakerExpiresAt', 'updatedAt']) &&
+                               (
+                                 (
+                                   incoming().activeSpeakerId == request.auth.uid &&
+                                   incoming().activeSpeakerIsAdmin == false &&
+                                   (
+                                     existing().activeSpeakerId == '' ||
+                                     existing().activeSpeakerId == request.auth.uid ||
+                                     !('activeSpeakerExpiresAt' in existing()) ||
+                                     existing().activeSpeakerExpiresAt == null ||
+                                     existing().activeSpeakerExpiresAt <= request.time
+                                   )
+                                 ) ||
+                                 (
+                                   incoming().activeSpeakerId == '' &&
+                                   (existing().activeSpeakerId == request.auth.uid || existing().activeSpeakerId == '')
+                                 )
+                               )
+                             ) ||
+                             // Updating transmission summary & releasing floor after sending voice note
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['activeSpeakerId', 'activeSpeakerName', 'activeSpeakerIsAdmin', 'activeSpeakerSince', 'activeSpeakerExpiresAt', 'lastTransmissionPreview', 'lastTransmissionBy', 'lastTransmissionUrgent', 'lastTransmissionAt', 'transmissionCount', 'updatedAt']) &&
+                               incoming().activeSpeakerId == '' &&
+                               incoming().transmissionCount == existing().transmissionCount + 1
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(channelId) && (isAdmin() || existing().createdBy == request.auth.uid);
+
+      match /transmissions/{txId} {
+        allow get, list: if isSignedIn() && isValidId(channelId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(channelId) &&
+                         isValidId(txId) &&
+                         isValidWalkieTransmission(incoming(), channelId) &&
+                         (
+                           isAdmin() ||
+                           (
+                             !isUserChatBanned(request.auth.uid) &&
+                             !isWalkieChannelLocked(channelId) &&
+                             incoming().senderIsAdmin == false
+                           )
+                         );
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(channelId) && isValidId(txId) && (isAdmin() || existing().senderId == request.auth.uid);
+      }
+
+      match /presence/{userId} {
+        allow get, list: if isSignedIn() && isValidId(channelId);
+
+        allow create, update: if isOwner(userId) &&
+                                 isValidId(channelId) &&
+                                 isValidId(userId) &&
+                                 isValidWalkiePresence(incoming(), userId) &&
+                                 (isAdmin() || incoming().isAdmin == false);
+
+        allow delete: if isSignedIn() && isValidId(channelId) && isValidId(userId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /dustbinRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().streetOrWard is string &&
+                       incoming().streetOrWard.size() >= 2 &&
+                       incoming().streetOrWard.size() <= 160 &&
+                       incoming().binType in ['WET', 'DRY', 'MIXED'] &&
+                       incoming().reason is string &&
+                       incoming().reason.size() <= 300 &&
+                       incoming().latitude is number &&
+                       incoming().longitude is number &&
+                       (!('photoData' in incoming()) || (incoming().photoData is string && incoming().photoData.size() <= 200000)) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(requestId) &&
+                       incoming().status in ['PENDING', 'APPROVED', 'INSTALLED', 'REJECTED'] &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(requestId) && (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    match /vanLocations/{vanId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isSignedIn() &&
+                               isValidId(vanId) &&
+                               incoming().driverId == request.auth.uid &&
+                               incoming().latitude is number &&
+                               incoming().longitude is number &&
+                               incoming().active is bool &&
+                               incoming().updatedAt is timestamp &&
+                               incoming().updatedAt <= request.time;
+      allow delete: if isSignedIn() && isValidId(vanId) && (isAdmin() || existing().driverId == request.auth.uid);
+    }
+
+    match /compostProofs/{proofId} {
+      allow get: if isSignedIn() && isValidId(proofId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidId(proofId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().photoData is string &&
+                       incoming().photoData.size() >= 100 &&
+                       incoming().photoData.size() <= 200000 &&
+                       incoming().pointsAwarded == 15 &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(proofId) && (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    match /nationalDirectives/{directiveId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(directiveId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().title is string &&
+                       incoming().title.size() >= 2 &&
+                       incoming().title.size() <= 100 &&
+                       incoming().message is string &&
+                       incoming().message.size() >= 4 &&
+                       incoming().message.size() <= 400 &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(directiveId);
+    }
+
+    match /reportFeedback/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create, update: if isSignedIn() &&
+                               isValidId(reportId) &&
+                               incoming().userId == request.auth.uid &&
+                               incoming().rating is int &&
+                               incoming().rating >= 1 &&
+                               incoming().rating <= 5 &&
+                               incoming().satisfied is bool &&
+                               incoming().reopenRequested is bool;
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    function canAccessCallRoom(roomId) {
+      return isSignedIn() &&
+             isValidId(roomId) &&
+             (
+               isAdmin() ||
+               get(/databases/$(database)/documents/callRooms/$(roomId)).data.callerId == request.auth.uid ||
+               get(/databases/$(database)/documents/callRooms/$(roomId)).data.calleeId == request.auth.uid
+             );
+    }
+
+    match /callRooms/{roomId} {
+      allow get: if isSignedIn() &&
+                    isValidId(roomId) &&
+                    (
+                      isAdmin() ||
+                      existing().callerId == request.auth.uid ||
+                      existing().calleeId == request.auth.uid
+                    );
+      allow list: if isSignedIn() &&
+                     (
+                       isAdmin() ||
+                       resource.data.callerId == request.auth.uid ||
+                       resource.data.calleeId == request.auth.uid
+                     );
+      allow create: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       incoming().callerId == request.auth.uid &&
+                       incoming().callerName is string &&
+                       incoming().callerName.size() >= 1 &&
+                       incoming().callerName.size() <= 80 &&
+                       incoming().calleeId is string &&
+                       incoming().calleeId.size() >= 1 &&
+                       incoming().calleeId.size() <= 128 &&
+                       incoming().calleeName is string &&
+                       incoming().calleeName.size() >= 1 &&
+                       incoming().calleeName.size() <= 80 &&
+                       incoming().callType in ['VOICE', 'VIDEO'] &&
+                       incoming().status == 'RINGING' &&
+                       (!('callerApp' in incoming()) || incoming().callerApp in ['CITIZEN', 'ADMIN']) &&
+                       incoming().offerSdp is string &&
+                       incoming().offerSdp.size() >= 10 &&
+                       incoming().offerSdp.size() <= 40000 &&
+                       incoming().offerType is string &&
+                       incoming().offerType.size() <= 32 &&
+                       incoming().answerSdp is string &&
+                       incoming().answerType is string &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       (
+                         isAdmin() ||
+                         existing().callerId == request.auth.uid ||
+                         existing().calleeId == request.auth.uid
+                       ) &&
+                       incoming().callerId == existing().callerId &&
+                       incoming().calleeId == existing().calleeId &&
+                       incoming().status in ['RINGING', 'ACCEPTED', 'REJECTED', 'ENDED'] &&
+                       incoming().answerSdp is string &&
+                       incoming().answerSdp.size() <= 40000 &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(roomId);
+
+      match /callerCandidates/{candId} {
+        allow get, list: if canAccessCallRoom(roomId);
+        allow create: if canAccessCallRoom(roomId) &&
+                         incoming().candidate is string &&
+                         incoming().candidate.size() <= 2048 &&
+                         incoming().sdpMid is string &&
+                         incoming().sdpMid.size() <= 64 &&
+                         incoming().sdpMLineIndex is int;
+        allow delete: if isAdmin() && isValidId(roomId);
+      }
+
+      match /calleeCandidates/{candId} {
+        allow get, list: if canAccessCallRoom(roomId);
+        allow create: if canAccessCallRoom(roomId) &&
+                         incoming().candidate is string &&
+                         incoming().candidate.size() <= 2048 &&
+                         incoming().sdpMid is string &&
+                         incoming().sdpMid.size() <= 64 &&
+                         incoming().sdpMLineIndex is int;
+        allow delete: if isAdmin() && isValidId(roomId);
+      }
+    }
+
+    match /collectors/{collectorId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(collectorId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 &&
+                       incoming().name.size() <= 80 &&
+                       incoming().employeeCode is string &&
+                       incoming().employeeCode.size() >= 2 &&
+                       incoming().employeeCode.size() <= 32 &&
+                       incoming().phone is string &&
+                       incoming().phone.size() <= 24 &&
+                       incoming().assignedZone is string &&
+                       isValidZone(incoming().assignedZone) &&
+                       incoming().assignedWard is string &&
+                       incoming().assignedWard.size() <= 120 &&
+                       incoming().role in ['DRIVER', 'LOADER', 'SWEEPER', 'SUPERVISOR_ASSISTANT'] &&
+                       incoming().shift in ['MORNING', 'AFTERNOON', 'NIGHT'] &&
+                       incoming().active is bool &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+                       isValidId(collectorId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 &&
+                       incoming().name.size() <= 80 &&
+                       incoming().employeeCode is string &&
+                       incoming().employeeCode.size() >= 2 &&
+                       incoming().employeeCode.size() <= 32 &&
+                       incoming().phone is string &&
+                       incoming().phone.size() <= 24 &&
+                       incoming().assignedZone is string &&
+                       isValidZone(incoming().assignedZone) &&
+                       incoming().assignedWard is string &&
+                       incoming().assignedWard.size() <= 120 &&
+                       incoming().role in ['DRIVER', 'LOADER', 'SWEEPER', 'SUPERVISOR_ASSISTANT'] &&
+                       incoming().shift in ['MORNING', 'AFTERNOON', 'NIGHT'] &&
+                       incoming().active is bool &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(collectorId);
+    }
+
+    match /collectorAttendance/{recordId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() &&
+                               isValidId(recordId) &&
+                               incoming().collectorId is string &&
+                               incoming().collectorId.size() >= 1 &&
+                               incoming().collectorId.size() <= 128 &&
+                               incoming().collectorName is string &&
+                               incoming().collectorName.size() <= 80 &&
+                               incoming().employeeCode is string &&
+                               incoming().employeeCode.size() <= 32 &&
+                               incoming().zoneId is string &&
+                               isValidZone(incoming().zoneId) &&
+                               incoming().dateKey is string &&
+                               incoming().dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+                               incoming().status in ['PRESENT', 'LATE', 'ABSENT', 'ON_LEAVE'] &&
+                               incoming().checkInTime is string &&
+                               incoming().checkInTime.size() <= 16 &&
+                               incoming().note is string &&
+                               incoming().note.size() <= 200 &&
+                               incoming().markedBy == request.auth.uid &&
+                               incoming().markedByName is string &&
+                               incoming().markedByName.size() <= 80 &&
+                               incoming().updatedAt is timestamp &&
+                               incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /{path=**}/wasteLogs/{logId} {
+      allow get, list: if isAdmin();
+    }
+  }
+}
