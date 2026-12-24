@@ -1,10 +1,7 @@
-# MyKuppai
+# Namma Kuppai
 
 A multilingual Swachh Bharat waste-collection and civic reporting Android application with citizen and admin portals, GPS-verified dumping maps, Eco-Points, real-time chat, and WebRTC voice/video calls.
 
-## Download
-
-- **Download APK:** [Download MyKuppai APK (Google Drive)](https://drive.google.com/file/d/1R32F7cq4L61jFdNwvSmhW0uoKfVXug-9/view?usp=drivesdk)
 
 ## Features
 
