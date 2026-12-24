@@ -43,7 +43,7 @@ data class HighPriorityAlertBanner(
 )
 
 object AdminHighPriorityAlertCoordinator {
-    private const val TAG = "MyKuppaiFCM"
+    private const val TAG = "NammaKuppaiFCM"
     private val VIBRATION_PATTERN = longArrayOf(0L, 280L, 140L, 280L)
 
     private val _activeBanner = MutableStateFlow<HighPriorityAlertBanner?>(null)
@@ -209,7 +209,7 @@ object AdminHighPriorityAlertCoordinator {
     }
 }
 
-class MyKuppaiMessagingService : FirebaseMessagingService() {
+class NammaKuppaiMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)

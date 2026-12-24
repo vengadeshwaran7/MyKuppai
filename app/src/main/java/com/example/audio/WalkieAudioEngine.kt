@@ -14,7 +14,7 @@ import android.os.VibratorManager
 import com.example.model.WalkieSettings
 
 object WalkieSettingsStore {
-    private const val PREFS_NAME = "mykuppai_walkie_settings"
+    private const val PREFS_NAME = "nammakuppai_walkie_settings"
     private const val KEY_AUTO_PLAY = "auto_play_queue"
     private const val KEY_SPEAKERPHONE = "speakerphone_enabled"
     private const val KEY_ROGER_BEEP = "roger_beep_enabled"

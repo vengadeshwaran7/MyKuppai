@@ -385,7 +385,7 @@ private fun AdminRedemptionCard(
                                 UpiPaymentHelper.launchUpiPayment(
                                     context = context,
                                     upiId = item.upiId,
-                                    payeeName = item.userName.ifBlank { "MyKuppai Citizen" },
+                                    payeeName = item.userName.ifBlank { "NammaKuppai Citizen" },
                                     amountRupees = payoutRs,
                                     note = noteText,
                                     noAppMessage = noAppMsg

@@ -96,7 +96,7 @@ import com.example.ui.theme.StreamHazardColor
 import com.example.ui.theme.StreamRecyclingColor
 import kotlinx.coroutines.launch
 
-private const val WIKI_PREFS_NAME = "mykuppai_swachh_wiki"
+private const val WIKI_PREFS_NAME = "nammakuppai_swachh_wiki"
 private const val WIKI_BOOKMARKS_KEY = "bookmarked_ids"
 
 private fun loadWikiBookmarks(context: Context): Set<String> {

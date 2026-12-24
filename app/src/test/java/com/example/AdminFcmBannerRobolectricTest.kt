@@ -4,7 +4,7 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.admin.AdminHighPriorityAlertCoordinator
-import com.example.admin.MyKuppaiMessagingService
+import com.example.admin.NammaKuppaiMessagingService
 import com.example.model.DispatchReport
 import com.example.model.ReportIssueType
 import com.example.model.ReportSeverity
@@ -75,7 +75,7 @@ class AdminFcmBannerRobolectricTest {
 
     @Test
     fun `fcm service triggers high priority banner on incoming remote message`() {
-        val service = Robolectric.setupService(MyKuppaiMessagingService::class.java)
+        val service = Robolectric.setupService(NammaKuppaiMessagingService::class.java)
         val message = RemoteMessage.Builder("123456@fcm.googleapis.com")
             .addData("priority", "HIGH")
             .addData("reportId", "rep_fcm_99")

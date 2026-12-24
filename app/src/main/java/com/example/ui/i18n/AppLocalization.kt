@@ -62,7 +62,7 @@ enum class AppLanguage(
 }
 
 object LanguageStore {
-    private const val PREFS_NAME = "mykuppai_prefs"
+    private const val PREFS_NAME = "nammakuppai_prefs"
     private const val KEY_LANG = "app_language_code"
     private const val KEY_ONBOARDED = "onboarding_completed"
     private const val KEY_ZONE_ID = "default_zone_id"

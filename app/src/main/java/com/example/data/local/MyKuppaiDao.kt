@@ -7,7 +7,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface MyKuppaiDao {
+interface NammaKuppaiDao {
 
     @Query("SELECT * FROM user_profiles WHERE id = :id LIMIT 1")
     fun observeProfile(id: String = UserProfileEntity.DEFAULT_PROFILE_ID): Flow<UserProfileEntity?>

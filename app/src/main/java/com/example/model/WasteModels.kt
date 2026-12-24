@@ -705,8 +705,8 @@ object CivicSenseVideoCatalog {
                     accentHex = 0xFFD97706L
                 ),
                 CivicVideoScene(
-                    captionEn = "Store electronics separately and book an E-Waste Doorstep Pickup right from MyKuppai.",
-                    captionTa = "மின்-கழிவுகளைத் தனியாகச் சேமித்து MyKuppai மூலம் வீட்டு வாசல் சேகரிப்பு பதிவு செய்யுங்கள்.",
+                    captionEn = "Store electronics separately and book an E-Waste Doorstep Pickup right from NammaKuppai.",
+                    captionTa = "மின்-கழிவுகளைத் தனியாகச் சேமித்து NammaKuppai மூலம் வீட்டு வாசல் சேகரிப்பு பதிவு செய்யுங்கள்.",
                     accentHex = 0xFF0F766EL
                 ),
                 CivicVideoScene(

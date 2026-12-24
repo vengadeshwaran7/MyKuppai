@@ -107,7 +107,7 @@ fun NearbyLeafletMap(
         onDispose {
             webViewRef?.apply {
                 stopLoading()
-                removeJavascriptInterface("MyKuppaiBridge")
+                removeJavascriptInterface("NammaKuppaiBridge")
                 destroy()
             }
             webViewRef = null
@@ -129,14 +129,14 @@ fun NearbyLeafletMap(
                     setSupportZoom(true)
                     builtInZoomControls = false
                     displayZoomControls = false
-                    userAgentString = "MyKuppaiAndroid/1.0 (Civic Waste App; +https://mykuppai.app)"
+                    userAgentString = "NammaKuppaiAndroid/1.0 (Civic Waste App; +https://nammakuppai.app)"
                 }
 
                 addJavascriptInterface(
                     LeafletMarkerBridge { id ->
                         post { currentOnSelect(id) }
                     },
-                    "MyKuppaiBridge"
+                    "NammaKuppaiBridge"
                 )
 
                 webViewClient = object : WebViewClient() {
@@ -160,7 +160,7 @@ fun NearbyLeafletMap(
                 }
 
                 loadDataWithBaseURL(
-                    "https://mykuppai.app/",
+                    "https://nammakuppai.app/",
                     buildLeafletHtml(userLat, userLng),
                     "text/html",
                     "UTF-8",
@@ -348,8 +348,8 @@ private fun buildLeafletHtml(initialLat: Double, initialLng: Double): String = "
       });
       var mk = L.marker([m.lat, m.lng], { icon: icon }).addTo(markerLayer);
       mk.on('click', function() {
-        if (window.MyKuppaiBridge && window.MyKuppaiBridge.onMarkerClick) {
-          window.MyKuppaiBridge.onMarkerClick(m.id);
+        if (window.NammaKuppaiBridge && window.NammaKuppaiBridge.onMarkerClick) {
+          window.NammaKuppaiBridge.onMarkerClick(m.id);
         }
       });
     });

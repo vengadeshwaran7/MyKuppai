@@ -1,5 +1,5 @@
 {
-  "name": "MyKuppai",
+  "name": "Namma Kuppai",
   "description": "Waste collection schedule, pickup booking, recycling sorting guide, and neighborhood issue reporting app.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

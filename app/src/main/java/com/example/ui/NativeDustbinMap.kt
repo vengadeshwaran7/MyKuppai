@@ -170,7 +170,7 @@ internal object SlippyTileLoader {
                 val bitmap = runCatching {
                     val req = Request.Builder()
                         .url(url)
-                        .header("User-Agent", "MyKuppaiCivicApp/1.0 (+https://mykuppai.app)")
+                        .header("User-Agent", "NammaKuppaiCivicApp/1.0 (+https://nammakuppai.app)")
                         .build()
                     client.newCall(req).execute().use { resp ->
                         if (!resp.isSuccessful) return@use null

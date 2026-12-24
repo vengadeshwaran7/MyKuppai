@@ -350,7 +350,7 @@ class AlertMonitorService : Service() {
 
     companion object {
         private const val TAG = "AlertMonitorService"
-        const val CHANNEL_MONITOR = "mykuppai_alert_listener_v1"
+        const val CHANNEL_MONITOR = "nammakuppai_alert_listener_v1"
         const val NOTIFICATION_ID = 9500
         private const val ACTION_STOP = "com.example.notifications.ACTION_STOP_MONITOR"
 

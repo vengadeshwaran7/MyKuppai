@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object OfflineDustbinCache {
-    private const val PREFS_NAME = "mykuppai_offline_cache"
+    private const val PREFS_NAME = "nammakuppai_offline_cache"
     private const val KEY_DUSTBINS = "public_dustbins_json"
 
     fun saveDustbins(context: Context, bins: List<PublicDustbin>) {

@@ -179,7 +179,7 @@ fun CivicHubScreen(
         defaultAddress.trim().ifBlank { unsetStreetLabel }
     }
     val userDisplayName = remember(profile) {
-        profile?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+        profile?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
     }
 
     // Build real live Firestore rankings (guaranteed to include signed-in user immediately)

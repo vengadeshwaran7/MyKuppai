@@ -25,7 +25,7 @@ import com.example.model.CallRoom
 import com.example.model.CallType
 
 object CallNotificationHelper {
-    const val CHANNEL_INCOMING_CALLS = "mykuppai_incoming_calls_v1"
+    const val CHANNEL_INCOMING_CALLS = "nammakuppai_incoming_calls_v1"
     const val NOTIFICATION_ID = 9402
 
     const val EXTRA_CALL_ROOM_ID = "extra_call_room_id"
@@ -62,7 +62,7 @@ object CallNotificationHelper {
             "Incoming Voice & Video Calls",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerts for incoming MyKuppai voice and video calls"
+            description = "Alerts for incoming NammaKuppai voice and video calls"
             setSound(ringtoneUri, audioAttrs)
             enableLights(true)
             enableVibration(true)

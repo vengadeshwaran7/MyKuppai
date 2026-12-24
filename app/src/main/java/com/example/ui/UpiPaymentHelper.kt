@@ -28,9 +28,9 @@ object UpiPaymentHelper {
         }
         val uriBuilder = Uri.parse("upi://pay").buildUpon()
             .appendQueryParameter("pa", cleanUpi)
-            .appendQueryParameter("pn", payeeName.trim().ifBlank { "MyKuppai" })
+            .appendQueryParameter("pn", payeeName.trim().ifBlank { "NammaKuppai" })
             .appendQueryParameter("cu", "INR")
-            .appendQueryParameter("tn", note.trim().take(60).ifBlank { "MyKuppai" })
+            .appendQueryParameter("tn", note.trim().take(60).ifBlank { "NammaKuppai" })
         if (amountRupees > 0) {
             uriBuilder.appendQueryParameter("am", "$amountRupees.00")
         }

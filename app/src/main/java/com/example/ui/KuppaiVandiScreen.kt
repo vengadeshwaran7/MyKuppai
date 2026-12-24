@@ -68,6 +68,14 @@ import com.example.ui.i18n.lStr
 import com.example.ui.theme.StreamCompostColor
 import com.example.ui.theme.StreamEwasteColor
 import com.example.ui.theme.StreamRecyclingColor
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.local.LocalSuperAppStore
+import com.example.data.local.WorkerTaskStatus
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -94,6 +102,7 @@ fun KuppaiVandiScreen(
     customSchedule: WardSchedule?,
     reportsState: UiState<List<WasteReport>>,
     onSendMissedPickup: (dateIso: String, onDone: (Boolean) -> Unit) -> Unit,
+    onOpenDriversMap: (() -> Unit)? = null,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -266,6 +275,117 @@ fun KuppaiVandiScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
+                            }
+                        }
+
+                        if (onOpenDriversMap != null) {
+                            Button(
+                                onClick = onOpenDriversMap,
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF104926)),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_kuppai_vandi_live_map_btn")
+                            ) {
+                                Icon(Icons.Rounded.LocalShipping, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(lStr(R.string.drivers_gps_title), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Assigned Ward Sanitation Worker Card + One-Tap Praise
+            item {
+                val ctx = LocalContext.current
+                val superSnap by LocalSuperAppStore.state.collectAsStateWithLifecycle()
+                val assignedWorker = remember(superSnap.workers, zone) {
+                    superSnap.workers.firstOrNull { it.zoneId == zone.id } ?: superSnap.workers.firstOrNull()
+                }
+                val completedTasks = remember(superSnap.tasks, assignedWorker?.id) {
+                    superSnap.tasks.filter {
+                        it.status == WorkerTaskStatus.CLEARED.id &&
+                            (assignedWorker == null || it.assignedWorkerId == assignedWorker.id || it.ward == assignedWorker.ward)
+                    }
+                }
+                if (assignedWorker != null) {
+                    var praisedJustNow by remember(assignedWorker.id) { mutableStateOf(false) }
+                    Card(
+                        modifier = Modifier.fillMaxWidth().testTag("citizen_ward_worker_card"),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF059669).copy(alpha = 0.08f)),
+                        border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.35f)),
+                        shape = MaterialTheme.shapes.large
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Color(0xFF104926),
+                                    modifier = Modifier.size(44.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Rounded.Badge, contentDescription = null, tint = Color(0xFF64E39B))
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = lStr(R.string.kuppai_vandi_worker_heading),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF059669),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = assignedWorker.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        text = "${assignedWorker.ward} • ${assignedWorker.scheduledTime}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (assignedWorker.onDuty) Color(0xFF059669).copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    Text(
+                                        text = if (assignedWorker.onDuty) lStr(R.string.worker_status_on_duty) else lStr(R.string.worker_status_off_duty),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (assignedWorker.onDuty) Color(0xFF059669) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFD97706), modifier = Modifier.size(18.dp))
+                                    Text(
+                                        text = lStr(R.string.kuppai_vandi_worker_stars, assignedWorker.praiseCount),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                FilledTonalButton(
+                                    onClick = {
+                                        LocalSuperAppStore.praiseWorker(ctx, assignedWorker.id, completedTasks.firstOrNull { !it.praisedByCitizen }?.id)
+                                        praisedJustNow = true
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("say_thanks_worker_button")
+                                ) {
+                                    Icon(Icons.Rounded.ThumbUp, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(if (praisedJustNow) lStr(R.string.kuppai_vandi_praised_thanks) else lStr(R.string.kuppai_vandi_praise_btn))
+                                }
                             }
                         }
                     }

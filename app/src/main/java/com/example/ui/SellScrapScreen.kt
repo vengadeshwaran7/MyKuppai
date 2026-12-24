@@ -1163,7 +1163,7 @@ private fun buildWhatsAppScrapMessage(
     address: String
 ): String = buildString {
     append("Hello $dealerName,")
-    append("\nI want to sell dry scrap via MyKuppai.")
+    append("\nI want to sell dry scrap via NammaKuppai.")
     append("\nItems: $itemsSummary")
     append("\nBundle size: $bagSize")
     append("\nPickup Address: $address")

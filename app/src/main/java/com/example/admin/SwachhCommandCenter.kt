@@ -312,7 +312,7 @@ fun SwachhCommandCenterScreen(
 
                 // Field Crew Lite Mode: Daily Route Bin Checklist (large 52dp+ buttons, persisted per day)
                 val crewContext = androidx.compose.ui.platform.LocalContext.current
-                val crewPrefs = remember { crewContext.getSharedPreferences("mykuppai_crew_lite", android.content.Context.MODE_PRIVATE) }
+                val crewPrefs = remember { crewContext.getSharedPreferences("nammakuppai_crew_lite", android.content.Context.MODE_PRIVATE) }
                 val todayKey = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) }
                 val prefKey = "checked_bins_$todayKey"
                 var checkedBins by remember(todayKey) {

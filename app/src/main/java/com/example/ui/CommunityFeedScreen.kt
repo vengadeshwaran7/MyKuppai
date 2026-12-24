@@ -684,7 +684,7 @@ fun CommunityFeedScreen(
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(
                                         ClipData.newPlainText(
-                                            "MyKuppai Post",
+                                            "NammaKuppai Post",
                                             "${post.authorName} (${post.wardOrStreet}): ${post.caption}"
                                         )
                                     )
@@ -868,7 +868,7 @@ private fun FacebookStylePostCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = post.authorName.ifBlank { "MyKuppai Citizen" },
+                            text = post.authorName.ifBlank { "NammaKuppai Citizen" },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1352,7 +1352,7 @@ private fun InlineCommunityLeaderboard(
                                 UserAvatarCircle(name = person.displayName.ifBlank { "Citizen" }, photoUrl = "", sizeDp = 30)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = person.displayName.ifBlank { "MyKuppai Citizen" },
+                                        text = person.displayName.ifBlank { "NammaKuppai Citizen" },
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = if (isMe) FontWeight.Bold else FontWeight.SemiBold,
                                         maxLines = 1,
@@ -1552,10 +1552,10 @@ private fun CommunityCommentsSheet(
 
 private fun sharePostExternally(context: Context, post: CommunityPost) {
     val shareText = buildString {
-        appendLine("MyKuppai Community Update")
+        appendLine("NammaKuppai Community Update")
         appendLine("${post.authorName} (${post.wardOrStreet})")
         appendLine(post.caption)
-        append("Join MyKuppai to keep Tamil Nadu clean!")
+        append("Join NammaKuppai to keep Tamil Nadu clean!")
     }
     val waIntent = Intent(Intent.ACTION_VIEW).apply {
         data = Uri.parse("https://wa.me/?text=${URLEncoder.encode(shareText, "UTF-8")}")

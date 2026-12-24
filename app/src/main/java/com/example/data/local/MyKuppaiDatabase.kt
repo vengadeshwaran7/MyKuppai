@@ -15,19 +15,19 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = false
 )
-abstract class MyKuppaiDatabase : RoomDatabase() {
-    abstract fun myKuppaiDao(): MyKuppaiDao
+abstract class NammaKuppaiDatabase : RoomDatabase() {
+    abstract fun nammaKuppaiDao(): NammaKuppaiDao
 
     companion object {
         @Volatile
-        private var INSTANCE: MyKuppaiDatabase? = null
+        private var INSTANCE: NammaKuppaiDatabase? = null
 
-        fun getInstance(context: Context): MyKuppaiDatabase {
+        fun getInstance(context: Context): NammaKuppaiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
-                    MyKuppaiDatabase::class.java,
-                    "mykuppai_local.db"
+                    NammaKuppaiDatabase::class.java,
+                    "nammakuppai_local.db"
                 ).build().also { INSTANCE = it }
             }
         }

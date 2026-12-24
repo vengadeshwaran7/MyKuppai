@@ -326,7 +326,7 @@ fun AdminStateDashboardScreen(
                         ) {
                             val dateStamp = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.US).format(Date())
                             buildString {
-                                appendLine("MyKuppai — State Waste Collection Report")
+                                appendLine("NammaKuppai — State Waste Collection Report")
                                 appendLine("Generated: $dateStamp | Period: $rangeLabel")
                                 appendLine("----------------------------")
                                 appendLine("Total Waste Collected: ${formatWeight(totalCollectedKg)}")
@@ -344,7 +344,7 @@ fun AdminStateDashboardScreen(
                             onClick = {
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "MyKuppai State Waste Collection Report")
+                                    putExtra(Intent.EXTRA_SUBJECT, "NammaKuppai State Waste Collection Report")
                                     putExtra(Intent.EXTRA_TEXT, shareSummary)
                                 }
                                 context.startActivity(Intent.createChooser(intent, "Share Report"))

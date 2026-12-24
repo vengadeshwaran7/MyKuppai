@@ -32,6 +32,7 @@ import com.example.model.WardSchedule
 import com.example.notifications.ComplaintNotificationHelper
 import com.example.ui.UiState
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -413,14 +414,16 @@ class AdminOpsViewModel(
     fun updateReportDispatch(
         report: DispatchReport,
         status: ReportStatus,
-        note: String
+        note: String,
+        assignedStaffName: String? = null
     ) {
         viewModelScope.launch {
+            val resolvedStaff = assignedStaffName?.trim()?.takeIf { it.isNotBlank() } ?: supervisorDisplayName
             repository.updateReportDispatch(
                 report = report,
                 newStatus = status,
                 resolutionNote = note,
-                staffName = supervisorDisplayName
+                staffName = resolvedStaff
             ).onSuccess {
                 _feedback.value = AdminFeedback(messageRes = R.string.admin_msg_report_updated)
             }.onFailure { err ->

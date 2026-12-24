@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">MyKuppai</string>
+    <string name="app_name">Namma Kuppai</string>
     <string name="action_sign_in_google">Sign in with Google</string>
     <string name="auth_headline">Clean India, Smarter Waste</string>
     <string name="auth_subtitle">Check wet &amp; dry bin days, book bulk or e-waste pickups, sort household waste easily, and report missed collections.</string>
@@ -294,9 +294,9 @@
     <string name="spot_fix_empty_subtitle">Report open dumping and mark it Cleaned to showcase Before &amp; After proof here.</string>
     <string name="spot_before">Before</string>
     <string name="spot_after">After</string>
-    <string name="whatsapp_share_report_msg">I just reported %1$s near %2$s via MyKuppai — let\'s keep our street clean!</string>
-    <string name="whatsapp_share_streak_msg">I completed a %1$d-day clean waste segregation streak on MyKuppai!</string>
-    <string name="whatsapp_share_spotfix_msg">Spot Fixed! Garbage near %1$s has been cleaned — reported via MyKuppai.</string>
+    <string name="whatsapp_share_report_msg">I just reported %1$s near %2$s via NammaKuppai — let\'s keep our street clean!</string>
+    <string name="whatsapp_share_streak_msg">I completed a %1$d-day clean waste segregation streak on NammaKuppai!</string>
+    <string name="whatsapp_share_spotfix_msg">Spot Fixed! Garbage near %1$s has been cleaned — reported via NammaKuppai.</string>
 
     <string name="leaderboard_badges_title">Cleanliness Leaderboard &amp; Badges</string>
     <string name="leaderboard_badges_subtitle">Rankings &amp; Eco Badges</string>
@@ -308,7 +308,7 @@
     <string name="active_households_count">%1$d active households</string>
     <string name="cleanest_street_badge_bilingual">Cleanest Street of the Month</string>
     <string name="action_share_rank_whatsapp">Share Rank on WhatsApp</string>
-    <string name="whatsapp_share_rank_msg">Our street (%1$s) is Rank #%2$d with %3$d Eco-Points on MyKuppai! Join us to keep our street clean.</string>
+    <string name="whatsapp_share_rank_msg">Our street (%1$s) is Rank #%2$d with %3$d Eco-Points on NammaKuppai! Join us to keep our street clean.</string>
     <string name="badges_grid_title">My Eco-Points Badges</string>
     <string name="badges_grid_subtitle">Earned automatically from your Eco-Points &amp; dumping reports</string>
 
@@ -335,13 +335,13 @@
     <string name="brand_splash_audio_active">Sonobranding Audio</string>
     <string name="brand_splash_muted">Muted</string>
     <string name="brand_splash_skip">Skip</string>
-    <string name="brand_splash_logo_cd">MyKuppai brand emblem</string>
+    <string name="brand_splash_logo_cd">NammaKuppai brand emblem</string>
     <string name="action_replay_branding">Play Brand Intro</string>
 
     <string name="citizen_ward_alert_label">Municipal Alert</string>
     <string name="citizen_collector_assigned_fmt">Assigned: %1$s</string>
 
-    <string name="admin_app_name" translatable="false">MyKuppai Admin</string>
+    <string name="admin_app_name" translatable="false">NammaKuppai Admin</string>
     <string name="admin_subtitle">Collectors &amp; Local Body Ops</string>
     <string name="admin_role_collector">Waste Collector</string>
     <string name="admin_role_local_rep">Local Body Rep</string>
@@ -352,7 +352,7 @@
     <string name="broadcast_priority_info">Update</string>
     <string name="broadcast_priority_urgent">Urgent Alert</string>
 
-    <string name="admin_auth_headline">MyKuppai Operations Command</string>
+    <string name="admin_auth_headline">NammaKuppai Operations Command</string>
     <string name="admin_auth_subtitle">Real-time waste pickup dispatch, dumping complaint triage, Spot Fix verification, and ward alerts for collectors &amp; local representatives.</string>
     <string name="admin_pill_live_dispatch">Live Dispatch</string>
     <string name="admin_pill_report_triage">Report Triage</string>
@@ -422,13 +422,13 @@
     <string name="admin_assigned_to_fmt">Assigned to %1$s</string>
     <string name="admin_broadcast_history_title">Published Ward Alerts</string>
     <string name="admin_action_delete_alert">Remove alert</string>
-    <string name="action_open_admin_app">Open MyKuppai Admin</string>
+    <string name="action_open_admin_app">Open NammaKuppai Admin</string>
     <string name="action_switch_citizen_app">Citizen App</string>
     <string name="admin_portal_card_title">Collector &amp; Local Rep App</string>
-    <string name="admin_portal_card_subtitle">Switch directly to MyKuppai Admin for live pickup dispatch &amp; report triage</string>
+    <string name="admin_portal_card_subtitle">Switch directly to NammaKuppai Admin for live pickup dispatch &amp; report triage</string>
     <string name="admin_brand_tagline">Operations Command • Civic Dispatch</string>
     <string name="admin_brand_subtitle">Live Pickups • Report Triage • Ward Alerts</string>
-    <string name="admin_brand_logo_cd">MyKuppai Admin shield emblem</string>
+    <string name="admin_brand_logo_cd">NammaKuppai Admin shield emblem</string>
     <string name="admin_simple_pickups_desc">Citizen pickup requests arrive here in real time. Tap Assign Me, En Route, or Collected.</string>
     <string name="admin_simple_reports_desc">Citizen dumping &amp; bin complaints arrive here live. Tap Start or Cleaned to update them.</string>
     <string name="admin_action_alert_ward">Send Alert</string>
@@ -482,7 +482,7 @@
     <string name="complaint_citizen_role_label">Resident</string>
     <string name="complaint_started_prefix">To: %1$s</string>
 
-    <string name="fcm_high_priority_channel_id" translatable="false">mykuppai_high_priority_issues_v2</string>
+    <string name="fcm_high_priority_channel_id" translatable="false">nammakuppai_high_priority_issues_v2</string>
     <string name="fcm_high_priority_channel_name">High-Priority Neighborhood Issues</string>
     <string name="fcm_high_priority_channel_desc">Instant alerts for municipal representatives and collectors when high-severity waste issues are reported.</string>
     <string name="fcm_banner_badge">FCM HIGH-PRIORITY ALERT</string>
@@ -541,8 +541,8 @@
 
     <string name="toast_action_language">Switches app display language between English and Tamil</string>
     <string name="toast_action_open_complaints">Opens Complaint chat with Collectors &amp; Local Reps</string>
-    <string name="toast_action_open_admin">Switches to the MyKuppai Admin app</string>
-    <string name="toast_action_open_citizen">Switches back to the Citizen MyKuppai app</string>
+    <string name="toast_action_open_admin">Switches to the NammaKuppai Admin app</string>
+    <string name="toast_action_open_citizen">Switches back to the Citizen NammaKuppai app</string>
     <string name="toast_action_zone_profile">Opens Zone, street address &amp; Google account settings</string>
     <string name="toast_action_book_pickup">Opens waste pickup booking form</string>
     <string name="toast_action_report_dumping">Opens Dumping Report screen to report uncollected waste</string>
@@ -577,7 +577,7 @@
     <string name="toast_action_google_signin">Opens Google Sign-In to authenticate your account</string>
     <string name="toast_action_sign_out">Starts signing out of your Google account</string>
     <string name="toast_action_save_settings">Saves your selected zone and street address</string>
-    <string name="toast_action_continue_home">Saves your setup and opens MyKuppai Home</string>
+    <string name="toast_action_continue_home">Saves your setup and opens NammaKuppai Home</string>
     <string name="toast_action_open_maps_picker">Opens map &amp; street finder to pick GPS coordinates</string>
     <string name="toast_action_open_google_maps">Opens Google Maps to drop a pin at your doorstep</string>
     <string name="toast_action_search_street">Searches for matching street names and coordinates</string>
@@ -640,7 +640,7 @@
 
     <!-- Gemini AI Waste Helper -->
     <string name="ai_fab_label">Ask AI</string>
-    <string name="ai_helper_title">MyKuppai AI Helper</string>
+    <string name="ai_helper_title">NammaKuppai AI Helper</string>
     <string name="ai_helper_subtitle">Snap a photo for bin check or ask a waste question</string>
     <string name="ai_tab_photo">Photo Bin Check</string>
     <string name="ai_tab_qa">Ask Question</string>
@@ -956,7 +956,7 @@
     <string name="cleanliness_share_btn">Share Report on WhatsApp</string>
     <string name="cleanliness_recent_activity">Recent Reports</string>
     <string name="cleanliness_empty_activity">No complaints reported yet this month. Great job keeping your ward clean!</string>
-    <string name="cleanliness_share_text">MyKuppai Monthly Cleanliness Report\nWard: %1$s (%2$s)\nComplaints Reported: %3$d\nTotal Cleaned: %4$d\nMissed Pickups Resolved: %5$d\nCleanliness Score: %6$d%%</string>
+    <string name="cleanliness_share_text">NammaKuppai Monthly Cleanliness Report\nWard: %1$s (%2$s)\nComplaints Reported: %3$d\nTotal Cleaned: %4$d\nMissed Pickups Resolved: %5$d\nCleanliness Score: %6$d%%</string>
     <string name="help_lp_share_report">Share this month\'s ward cleanliness score on WhatsApp</string>
 
     <!-- Civic Quick Issues -->
@@ -1007,7 +1007,7 @@
     <string name="rewards_upi_invalid">Please enter a valid UPI ID (e.g., name@upi).</string>
     <string name="rewards_upi_value">UPI: %1$s</string>
     <string name="rewards_admin_note">Supervisor note: %1$s</string>
-    <string name="rewards_default_citizen">MyKuppai Citizen</string>
+    <string name="rewards_default_citizen">NammaKuppai Citizen</string>
     <string name="reward_sapling_title">Free Organic Sapling / Manure Bag</string>
     <string name="reward_sapling_sub">Collect a healthy sapling or organic compost bag from your ward office</string>
     <string name="reward_grocery_title">₹20 Local Grocery / Compost Coupon</string>
@@ -1033,16 +1033,16 @@
     <string name="cert_card_locked_sub">Earn 100 Eco Points to unlock (%1$d / %2$d pts)</string>
     <string name="cert_claim_btn">Claim Certificate</string>
     <string name="cert_doc_title">Swachh Citizen Certificate</string>
-    <string name="cert_doc_subtitle">MyKuppai Clean Ward Recognition</string>
+    <string name="cert_doc_subtitle">NammaKuppai Clean Ward Recognition</string>
     <string name="cert_awarded_to">Proudly awarded to</string>
     <string name="cert_body_text">For contributing %1$d Eco Points toward a cleaner, greener neighborhood in %2$s.</string>
     <string name="cert_date_label">Awarded on %1$s</string>
-    <string name="cert_footer_label">MyKuppai Civic Community • Clean Streets Together</string>
+    <string name="cert_footer_label">NammaKuppai Civic Community • Clean Streets Together</string>
     <string name="cert_save_btn">Save PNG</string>
     <string name="cert_share_whatsapp_btn">Share on WhatsApp</string>
-    <string name="cert_saved_msg">Certificate saved to Pictures/MyKuppai!</string>
+    <string name="cert_saved_msg">Certificate saved to Pictures/NammaKuppai!</string>
     <string name="cert_save_failed">Could not save certificate image.</string>
-    <string name="cert_share_text">I earned my MyKuppai Swachh Citizen Certificate with %2$d Eco Points in %3$s! — %1$s</string>
+    <string name="cert_share_text">I earned my NammaKuppai Swachh Citizen Certificate with %2$d Eco Points in %3$s! — %1$s</string>
     <string name="help_lp_cert_download">Save a printable PNG copy of your certificate to your gallery</string>
     <string name="help_lp_cert_share">Share your Swachh Citizen Certificate directly on WhatsApp</string>
 
@@ -1065,7 +1065,7 @@
     <!-- UPI / Pay via GPay -->
     <string name="upi_no_app_installed">No UPI app (like GPay or PhonePe) found on this device.</string>
     <string name="admin_rewards_pay_gpay_btn">Pay ₹%1$d GPay</string>
-    <string name="admin_rewards_gpay_note">MyKuppai Reward: %1$s</string>
+    <string name="admin_rewards_gpay_note">NammaKuppai Reward: %1$s</string>
     <string name="help_lp_admin_pay_gpay">Open Google Pay pre-filled with the citizen\'s UPI ID and payout amount</string>
 
     <!-- Made in Tamil Nadu / India Pride -->
@@ -1085,7 +1085,7 @@
     <string name="donate_gpay_btn">Donate ₹%1$d via GPay / UPI</string>
     <string name="donate_copy_upi_btn">Copy UPI ID</string>
     <string name="donate_upi_copied">Donation UPI ID copied!</string>
-    <string name="donate_default_upi_note">Support MyKuppai Green Initiatives</string>
+    <string name="donate_default_upi_note">Support NammaKuppai Green Initiatives</string>
     <string name="donate_not_configured">Donations are being set up right now. Please check back once the organizer adds a verified UPI ID.</string>
     <string name="donate_transparency_note">Voluntary contributions via UPI go directly to the organizer\'s account. This is a community initiative (not an 80G tax-exempt charity receipt).</string>
     <string name="help_lp_sidebar_donate">Support eco-friendly initiatives via Google Pay or UPI</string>
@@ -1093,13 +1093,13 @@
     <string name="help_lp_donate_gpay">Open Google Pay / UPI app to complete your voluntary donation</string>
 
     <!-- About Page -->
-    <string name="about_title">About MyKuppai</string>
+    <string name="about_title">About NammaKuppai</string>
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_mission_body">A citizen-powered civic app helping neighborhoods segregate waste, locate dustbins, escalate issues to local officials, and build cleaner streets together.</string>
-    <string name="about_share_app">Share MyKuppai with Neighbors</string>
-    <string name="about_share_text">Join me on MyKuppai — locate dustbins, report garbage spots, track ward cleanliness, and contact local officials across Tamil Nadu!</string>
+    <string name="about_share_app">Share NammaKuppai with Neighbors</string>
+    <string name="about_share_text">Join me on NammaKuppai — locate dustbins, report garbage spots, track ward cleanliness, and contact local officials across Tamil Nadu!</string>
     <string name="about_contact_email">Contact: %1$s</string>
-    <string name="about_disclaimer">MyKuppai is an independent community civic initiative and is not an official application of the Government of Tamil Nadu.</string>
+    <string name="about_disclaimer">NammaKuppai is an independent community civic initiative and is not an official application of the Government of Tamil Nadu.</string>
     <string name="help_lp_sidebar_about">View app version, mission, pride tag &amp; sharing options</string>
 
     <!-- Privacy Policy Page -->
@@ -1117,12 +1117,12 @@
     <string name="privacy_s5_title">5. Data Security &amp; Storage</string>
     <string name="privacy_s5_body">App data is stored using Google Firebase (Authentication, Cloud Firestore, and App Check) with strict role-based security rules. We never sell your personal data to advertisers.</string>
     <string name="privacy_s6_title">6. Payments &amp; External Apps</string>
-    <string name="privacy_s6_body">Donations and reward payouts launch your own Google Pay / UPI app. MyKuppai never accesses your bank credentials, UPI PIN, or card details. Official links may open WhatsApp, your dialer, email app, or government portals.</string>
+    <string name="privacy_s6_body">Donations and reward payouts launch your own Google Pay / UPI app. NammaKuppai never accesses your bank credentials, UPI PIN, or card details. Official links may open WhatsApp, your dialer, email app, or government portals.</string>
     <string name="privacy_s7_title">7. Your Choices &amp; Data Deletion</string>
     <string name="privacy_s7_body">You can delete your own reports, chat messages, reuse items, and submitted official contacts inside the app, or contact us to request full account data deletion.</string>
     <string name="privacy_contact_heading">Privacy Contact</string>
-    <string name="privacy_contact_fallback">You can reach the app organizer anytime via the Support Chat inside MyKuppai for privacy or data deletion requests.</string>
-    <string name="help_lp_sidebar_privacy">Read how MyKuppai protects your data and privacy</string>
+    <string name="privacy_contact_fallback">You can reach the app organizer anytime via the Support Chat inside NammaKuppai for privacy or data deletion requests.</string>
+    <string name="help_lp_sidebar_privacy">Read how NammaKuppai protects your data and privacy</string>
 
     <!-- Tamil Nadu Officials Directory -->
     <string name="officials_title">Officials Directory</string>
@@ -1214,8 +1214,8 @@
     <string name="notif_channel_chat_messages_name">Chat Messages &amp; Voice Notes</string>
     <string name="notif_channel_chat_messages_desc">Heads-up alerts with sound when citizens or admins send new messages or walkie-talkie notes.</string>
     <string name="notif_monitor_channel_name">Background Call &amp; Message Alerts</string>
-    <string name="notif_monitor_channel_desc">Keeps incoming voice/video calls and chat notifications active when MyKuppai is closed.</string>
-    <string name="notif_monitor_title">MyKuppai Alerts Active</string>
+    <string name="notif_monitor_channel_desc">Keeps incoming voice/video calls and chat notifications active when NammaKuppai is closed.</string>
+    <string name="notif_monitor_title">NammaKuppai Alerts Active</string>
     <string name="notif_monitor_body">Listening for incoming calls and messages</string>
     <string name="notif_chat_community_title">Community Chat • %1$s</string>
     <string name="notif_chat_direct_title">Message from %1$s</string>
@@ -1588,7 +1588,7 @@
     <!-- WebRTC Voice & Video Calling -->
     <string name="call_voice_btn">Voice Call</string>
     <string name="call_video_btn">Video Call</string>
-    <string name="call_unknown_caller">MyKuppai User</string>
+    <string name="call_unknown_caller">NammaKuppai User</string>
     <string name="call_incoming_voice">Incoming voice call...</string>
     <string name="call_incoming_video">Incoming video call...</string>
     <string name="call_answer">Answer</string>
@@ -1647,4 +1647,315 @@
     <string name="attendance_checkin_label">Check-in</string>
     <string name="attendance_note_hint">Reason / note (optional)</string>
     <string name="attendance_saved_toast">Attendance updated.</string>
+
+    <!-- Green Credits & Tradeability -->
+    <string name="gc_title">Green Credits</string>
+    <string name="gc_subtitle">Trade verified credits with citizens &amp; businesses</string>
+    <string name="gc_drawer_label">Green Credits Exchange</string>
+    <string name="gc_available_balance">Available Balance</string>
+    <string name="gc_conversion_hint">%1$d Eco-Points = 1 GC • Earned: %2$d GC</string>
+    <string name="gc_co2_est_label">Est. CO₂ Offset</string>
+    <string name="gc_avg_rate_label">Avg Market Rate</string>
+    <string name="gc_no_trades_yet_short">No trades</string>
+    <string name="gc_list_for_sale">Sell Credits</string>
+    <string name="gc_locked_badge">%1$d GC listed</string>
+    <string name="gc_tab_exchange">Exchange (%1$d)</string>
+    <string name="gc_tab_trades">Trades (%1$d)</string>
+    <string name="gc_tab_buyers">Buyers (%1$d)</string>
+    <string name="gc_filter_all">All</string>
+    <string name="gc_filter_sell">Sell Offers</string>
+    <string name="gc_filter_buy">Buy Orders</string>
+    <string name="gc_filter_mine">My Listings</string>
+    <string name="gc_badge_sell_offer">SELL OFFER</string>
+    <string name="gc_badge_buy_order">BUY ORDER</string>
+    <string name="gc_listing_meta">₹%1$s/GC • Total ₹%2$s • %3$s</string>
+    <string name="gc_buy_now">Buy Now</string>
+    <string name="gc_sell_now">Sell Credits</string>
+    <string name="gc_insufficient_credits">Low GC</string>
+    <string name="gc_confirm_buy_title">Buy Green Credits?</string>
+    <string name="gc_confirm_sell_title">Sell Green Credits?</string>
+    <string name="gc_confirm_buy_body">Purchase %1$d GC for ₹%2$s from %3$s?</string>
+    <string name="gc_confirm_sell_body">Sell %1$d GC for ₹%2$s to %3$s?</string>
+    <string name="gc_empty_listings_title">No open credit listings yet</string>
+    <string name="gc_empty_listings_desc">List your earned Green Credits for sale or wait for verified businesses to post buy orders.</string>
+    <string name="gc_empty_trades_title">No completed trades yet</string>
+    <string name="gc_empty_trades_desc">Every Green Credit buy or sell you make will appear in this ledger.</string>
+    <string name="gc_empty_buyers_title">No businesses registered yet</string>
+    <string name="gc_empty_buyers_desc">Admins can add bulk waste generators and corporate buyers in the Admin app.</string>
+    <string name="gc_trade_bought_from">Bought from %1$s</string>
+    <string name="gc_trade_sold_to">Sold to %1$s</string>
+    <string name="gc_kind_corporate">Corporate Offset</string>
+    <string name="gc_kind_p2p">Peer-to-Peer</string>
+    <string name="gc_biz_offset_progress">Green Credit Offset Target</string>
+    <string name="gc_biz_held_only">Credits held: %1$d GC</string>
+    <string name="gc_sell_available_hint">You can list up to %1$d GC from your available balance.</string>
+    <string name="gc_credits_amount_label">Credits (GC)</string>
+    <string name="gc_price_per_credit_label">Price per GC (₹)</string>
+    <string name="gc_note_label">Note (optional)</string>
+    <string name="gc_total_value_label">Total Value: ₹%1$s</string>
+    <string name="gc_publish_listing">Publish Listing</string>
+    <string name="gc_toast_listing_created">Green Credit listing published.</string>
+    <string name="gc_toast_trade_done">Trade recorded successfully.</string>
+    <string name="gc_toast_cancelled">Listing cancelled.</string>
+
+    <!-- Big Businesses (Admin) -->
+    <string name="admin_tab_businesses">Businesses</string>
+    <string name="biz_tab_registry">Registry (%1$d)</string>
+    <string name="biz_tab_market">Market (%1$d)</string>
+    <string name="biz_kpi_total">Businesses</string>
+    <string name="biz_kpi_bulk">Bulk Generators</string>
+    <string name="biz_kpi_daily_waste">Daily Waste</string>
+    <string name="biz_kpi_credits_held">Credits Held</string>
+    <string name="biz_search_hint">Search business or GST code</string>
+    <string name="biz_add_short">Add</string>
+    <string name="biz_add_title">Add Big Business</string>
+    <string name="biz_edit_title">Edit Big Business</string>
+    <string name="biz_delete_title">Remove Business?</string>
+    <string name="biz_delete_body">Remove %1$s from the corporate registry?</string>
+    <string name="biz_empty_title">No big businesses registered</string>
+    <string name="biz_empty_desc">Add IT parks, hospitals, hotels, malls, or apartments to track bulk waste compliance and trade Green Credits.</string>
+    <string name="biz_bwg_badge">BWG • SWM 2026</string>
+    <string name="biz_waste_summary">Waste: %1$s kg/day • Area: %2$s m²</string>
+    <string name="biz_post_buy_order">Post Buy Order</string>
+    <string name="biz_buy_for_biz">Buy</string>
+    <string name="biz_market_traded_gc">Total Traded</string>
+    <string name="biz_market_volume_inr">Trade Volume</string>
+    <string name="biz_pending_settlement_hdr">Pending Corporate Settlements (%1$d)</string>
+    <string name="biz_citizen_sell_offers_hdr">Citizen Sell Offers (%1$d)</string>
+    <string name="biz_open_buy_orders_hdr">Open Buy Orders (%1$d)</string>
+    <string name="biz_all_trades_hdr">Trade Ledger (%1$d)</string>
+    <string name="biz_no_open_offers">No open citizen sell offers right now.</string>
+    <string name="biz_settle_credit">Settle &amp; Credit</string>
+    <string name="biz_retire_offset">Retire Offset</string>
+    <string name="biz_choose_buyer_title">Assign Purchase to Business</string>
+    <string name="biz_field_name">Business name</string>
+    <string name="biz_field_sector">Sector</string>
+    <string name="biz_field_reg_code">GST / BWG Registration Code</string>
+    <string name="biz_field_contact">Contact person</string>
+    <string name="biz_field_phone">Phone number</string>
+    <string name="biz_field_email">Email address</string>
+    <string name="biz_field_zone">Ward / Zone</string>
+    <string name="biz_field_address">Full address</string>
+    <string name="biz_field_waste_kg">Daily waste (kg)</string>
+    <string name="biz_field_area_sqm">Floor area (m²)</string>
+    <string name="biz_field_compliance">Compliance status</string>
+    <string name="biz_field_credit_target">Green Credit target (GC)</string>
+    <string name="biz_sector_it_park">IT Park</string>
+    <string name="biz_sector_hospital">Hospital</string>
+    <string name="biz_sector_hotel">Hotel</string>
+    <string name="biz_sector_mall">Mall / Retail</string>
+    <string name="biz_sector_apartment">Apartment Complex</string>
+    <string name="biz_sector_manufacturing">Factory</string>
+    <string name="biz_sector_university">Campus</string>
+    <string name="biz_sector_other">Other</string>
+    <string name="biz_status_compliant">Compliant</string>
+    <string name="biz_status_review">Under Review</string>
+    <string name="biz_status_action">Action Needed</string>
+    <string name="biz_status_suspended">Suspended</string>
+    <string name="biz_saved_toast">Business saved.</string>
+    <string name="biz_settled_toast">Corporate offset settled and credited.</string>
+
+    <!-- Role Entry (No Sign-In Gate) -->
+    <string name="role_entry_title">Welcome to Namma Kuppai</string>
+    <string name="role_entry_subtitle">Choose how you want to use Namma Kuppai today.</string>
+    <string name="role_citizen_title">Citizen / Resident</string>
+    <string name="role_citizen_subtitle">Schedules, dumping reports, recycling wiki, govt schemes &amp; nearby recyclers</string>
+    <string name="role_citizen_badge">PUBLIC</string>
+    <string name="role_worker_title">Worker / Collector</string>
+    <string name="role_worker_subtitle">Daily routes, assigned cleanups, bin updates &amp; push-to-talk voice button</string>
+    <string name="role_worker_badge">CREW</string>
+    <string name="role_admin_title">Supervisor / Admin</string>
+    <string name="role_admin_subtitle">Manage workers, assign reports, track daily progress &amp; voice alerts</string>
+    <string name="role_admin_badge">OPS</string>
+    <string name="role_no_signin_note">Direct access enabled — Google Sign-In is optional and can be connected later.</string>
+    <string name="action_switch_role">Switch Role</string>
+    <string name="action_show_less">Show less</string>
+    <string name="action_call_now">Call</string>
+
+    <!-- Worker Login & Dashboard -->
+    <string name="worker_login_dialog_title">Worker / Collector Login</string>
+    <string name="worker_login_dialog_desc">Enter your Supervisor-assigned Worker ID and PIN, or tap Quick Demo to preview.</string>
+    <string name="worker_id_label">Worker ID</string>
+    <string name="worker_pin_label">PIN</string>
+    <string name="worker_demo_hint">Demo ID: NK-101 • PIN: 1234 (or NK-102 / 2345)</string>
+    <string name="worker_login_enter">Enter Dashboard</string>
+    <string name="worker_quick_demo_btn">Quick Demo</string>
+    <string name="worker_empty_profile">No worker profile found.</string>
+    <string name="worker_status_on_duty">On Duty</string>
+    <string name="worker_status_off_duty">Off Duty</string>
+    <string name="worker_stat_pickups">Pickups</string>
+    <string name="worker_stat_cleared">Cleared</string>
+    <string name="worker_stat_stars">Ward Stars</string>
+    <string name="worker_ptt_title">Push-to-Talk Voice Update</string>
+    <string name="worker_ptt_subtitle">Tap to send quick audio update to Supervisor</string>
+    <string name="worker_route_heading">Today\'s Assigned Route</string>
+    <string name="worker_start_route">Start Route</string>
+    <string name="worker_complete_route">Mark Route Completed</string>
+    <string name="worker_route_done">Route Completed ✓</string>
+    <string name="worker_reports_heading">Assigned Dumping Reports</string>
+    <string name="worker_mark_cleared_photo">Mark Cleared (+ After Photo)</string>
+    <string name="worker_bins_heading">Nearby Dustbin Status</string>
+    <string name="worker_bin_emptied">Emptied ✓</string>
+    <string name="worker_bin_flagged">Damaged / Full</string>
+    <string name="worker_scrap_heading">Dry Waste / Scrap Alerts</string>
+    <string name="worker_after_photo_title">After-Cleanup Photo Required</string>
+    <string name="worker_after_photo_desc">Attach a quick photo proving %1$s is clean before marking cleared.</string>
+    <string name="worker_upload_photo_btn">Pick After-Cleanup Photo</string>
+    <string name="worker_confirm_clear">Confirm Cleared</string>
+
+    <!-- Admin Manage Workers -->
+    <string name="admin_manage_workers_title">Manage Workers</string>
+    <string name="admin_add_worker_btn">Add Worker</string>
+    <string name="admin_progress_pending">Pending</string>
+    <string name="admin_progress_in_progress">In Progress</string>
+    <string name="admin_progress_cleared">Cleared</string>
+    <string name="admin_assign_tasks_heading">Assign Dumping Reports &amp; Bin Alerts</string>
+    <string name="admin_assigned_worker_label">Assigned Worker</string>
+    <string name="admin_clear_behalf_btn">Mark Cleared on Worker\'s Behalf</string>
+    <string name="admin_walkie_updates_heading">Worker Voice Updates</string>
+
+    <!-- Citizen Worker Visibility & Praise -->
+    <string name="kuppai_vandi_worker_heading">Assigned Ward Sanitation Worker</string>
+    <string name="kuppai_vandi_worker_stars">%1$d Ward Stars</string>
+    <string name="kuppai_vandi_praise_btn">Say Thanks</string>
+    <string name="kuppai_vandi_praised_thanks">Thanked ★</string>
+
+    <!-- Govt Schemes & Waste-to-Wealth -->
+    <string name="schemes_title">Govt Schemes &amp; Waste-to-Wealth</string>
+    <string name="schemes_subtitle">MoEFCC &amp; National waste management schemes</string>
+    <string name="schemes_search_hint">Search schemes, Waste to Wealth, GOBARdhan…</string>
+    <string name="schemes_benefits_label">Key Benefits</string>
+    <string name="schemes_eligibility_label">Who Can Apply</string>
+    <string name="schemes_apply_label">How to Apply</string>
+    <string name="schemes_open_portal">Open Official Portal</string>
+    <string name="schemes_view_details">View Details</string>
+
+    <!-- Scandinavian Waste Management Hub -->
+    <string name="scand_title">Scandinavian Waste Hub</string>
+    <string name="scand_subtitle">Videos, articles &amp; blogs from Sweden, Norway, Denmark &amp; Finland</string>
+    <string name="scand_takeaway_label">Lesson for Tamil Nadu &amp; India</string>
+    <string name="scand_watch_video">Watch Video</string>
+    <string name="scand_read_more">Read Full Guide</string>
+
+    <!-- Recycling Wiki -->
+    <string name="recycling_wiki_title">Recycling Wiki</string>
+    <string name="recycling_wiki_subtitle">Plastic codes #1–#7, paper, glass, e-waste &amp; compost</string>
+    <string name="recycling_wiki_search">Search PET, glass, battery, chips packet…</string>
+
+    <!-- Recyclers Nearby -->
+    <string name="recyclers_title">Recyclers Nearby</string>
+    <string name="recyclers_subtitle">Tracking near %1$s</string>
+    <string name="recyclers_track_route">Track &amp; Directions</string>
+
+    <!-- Super App Extended Hubs -->
+    <string name="sidebar_section_superapp">Super App Hubs</string>
+    <string name="recyclers_directory_title">Waste Recyclers Directory</string>
+    <string name="green_finance_title">Green Certs, Bonds &amp; Impact</string>
+    <string name="eco_pollution_title">Pollution, Trees &amp; UN SDGs</string>
+    <string name="waste_streams_title">Farm, Home &amp; Industrial Waste</string>
+    <string name="carbon_title">Carbon Footprint Tracker</string>
+    <string name="media_ideas_title">News, Blogs, Ideas &amp; Projects</string>
+    <string name="consultants_saviours_title">Consultants &amp; World Saviours</string>
+
+    <!-- Restored Full Admin & Local Mode Strings -->
+    <string name="admin_tab_workers">Workers</string>
+    <string name="admin_tab_overview">Hub</string>
+    <string name="admin_local_mode_subtitle">Local Ops Mode • Sign in for Cloud Sync</string>
+    <string name="admin_sign_in_cloud_sync">Sign in with Google (Cloud Sync)</string>
+    <string name="call_requires_google_signin">Voice &amp; Video calls require Google Sign-In for cloud calling.</string>
+    <string name="call_signin_action">Sign In</string>
+
+    <!-- Prominent Google Sign-In UI -->
+    <string name="login_google_card_title">Cloud Sync, Live Calls &amp; Admin</string>
+    <string name="login_google_card_desc">Sign in with Google for live WebRTC voice &amp; video calls, cloud backup, and Supervisor Admin access — or choose a role directly below.</string>
+    <string name="login_or_direct_role">OR ENTER DIRECTLY WITHOUT SIGN-IN</string>
+    <string name="drawer_cloud_synced">Cloud Sync Active</string>
+    <string name="drawer_local_mode">Local Mode • Sign in for Cloud Sync</string>
+    <string name="admin_signin_banner_title">Sign in with Google for Live Ops &amp; Calls</string>
+    <string name="admin_signin_banner_desc">Running in Local Ops Mode. Sign in with Supervisor Google account for Cloud Sync, Voice/Video Calling &amp; Push Alerts.</string>
+    <string name="action_switch_google_account">Sign in with Another Google Account</string>
+    <string name="action_local_admin_mode">Open Local Admin Mode</string>
+
+    <!-- Admin Command Hub & Dispatch Assignment -->
+    <string name="admin_hub_title">Supervisor Command Hub</string>
+    <string name="admin_hub_subtitle">All dispatch, collectors, workers, businesses, analytics &amp; moderation controls in one view</string>
+    <string name="admin_hub_section_dispatch">Field Dispatch &amp; Workforce</string>
+    <string name="admin_hub_section_comms">Voice/Video Calls, Chats &amp; Alerts</string>
+    <string name="admin_hub_section_analytics">Analytics, Command &amp; Green Economy</string>
+    <string name="admin_hub_section_admin">Verifications, Schedules &amp; Settings</string>
+    <string name="admin_hub_reports_title">Dumping Reports</string>
+    <string name="admin_hub_reports_sub">%1$d open • %2$d urgent</string>
+    <string name="admin_hub_dustbins_title">Dustbins &amp; Overflow</string>
+    <string name="admin_hub_dustbins_sub">%1$d bins • %2$d overflowing</string>
+    <string name="admin_hub_collectors_title">Collectors &amp; Attendance</string>
+    <string name="admin_hub_collectors_sub">%1$d total • %2$d present/late</string>
+    <string name="admin_hub_workers_title">Workers &amp; Routes</string>
+    <string name="admin_hub_workers_sub">%1$d on duty • %2$d tasks</string>
+    <string name="admin_hub_chats_title">Chats, Walkie &amp; Calls</string>
+    <string name="admin_hub_chats_sub">Voice/Video &amp; %1$d unread</string>
+    <string name="admin_hub_broadcast_title">Ward Siren Alert</string>
+    <string name="admin_hub_broadcast_sub">Push urgent ward notice</string>
+    <string name="admin_hub_fcm_title">FCM &amp; Call Alerts</string>
+    <string name="admin_hub_fcm_sub">Push &amp; ringtone diagnostics</string>
+    <string name="admin_hub_community_title">Community Moderation</string>
+    <string name="admin_hub_community_sub">Review &amp; delete flagged posts</string>
+    <string name="admin_hub_kpi_title">State KPI Analytics</string>
+    <string name="admin_hub_kpi_sub">Waste tonnage &amp; export report</string>
+    <string name="admin_hub_command_title">Swachh Command &amp; Van GPS</string>
+    <string name="admin_hub_command_sub">6-tier directives &amp; live vans</string>
+    <string name="admin_hub_businesses_title">Big Businesses &amp; Credits</string>
+    <string name="admin_hub_businesses_sub">%1$d orgs • %2$d credits held</string>
+    <string name="admin_hub_scrap_title">Verify Scrap Photos</string>
+    <string name="admin_hub_scrap_sub">%1$d awaiting +15 pts review</string>
+    <string name="admin_hub_rewards_title">Rewards &amp; UPI Payouts</string>
+    <string name="admin_hub_rewards_sub">%1$d pending payouts</string>
+    <string name="admin_hub_schedule_title">Kuppai Vandi Schedule</string>
+    <string name="admin_hub_schedule_sub">Edit ward collection hours</string>
+    <string name="admin_hub_officials_title">Officials Directory</string>
+    <string name="admin_hub_officials_sub">Verify civic postholders</string>
+    <string name="admin_hub_settings_title">App &amp; Donation Settings</string>
+    <string name="admin_hub_settings_sub">UPI ID, payee &amp; org info</string>
+    <string name="admin_assign_staff_label">Assign Collector / Worker</string>
+    <string name="admin_citizen_reports_assign_heading">Live Citizen Dumping Reports</string>
+
+    <!-- Environmental Protests, Global Problems, Campaigns & Petitions -->
+    <string name="protest_hub_title">Eco Protests &amp; Petitions</string>
+    <string name="protest_hub_subtitle">Unite, organize, broadcast 1-click social narratives &amp; sign petitions</string>
+    <string name="protest_tab_organize">Protests</string>
+    <string name="protest_tab_problems">World Problems</string>
+    <string name="protest_tab_petitions">Petitions</string>
+    <string name="protest_tab_campaigns">Campaigns</string>
+    <string name="protest_organize_btn">+ Organize Protest</string>
+    <string name="protest_checklist_heading">What Are All Needed For a Protest</string>
+    <string name="protest_online_heading">1-Click Online Protest (Auto Narrative)</string>
+    <string name="protest_launch_x">1-Click Tweet (X)</string>
+    <string name="protest_launch_fb">1-Click FB Post</string>
+    <string name="protest_launch_ig">Copy &amp; Open IG</string>
+    <string name="protest_launch_all">Auto-Post All</string>
+
+    <!-- Door-to-Door 4-Bin Check & Purchase -->
+    <string name="household_bins_title">4-Bin Door Check &amp; Store</string>
+    <string name="household_bins_subtitle">Verify every home has Wet, Dry, Hazard &amp; E-Waste bins</string>
+    <string name="household_bins_one_tap_buy">1-Tap Buy Missing Bins In-App</string>
+    <string name="household_bins_buy_kit">Buy Complete 4-Bin Kit (₹499)</string>
+
+    <!-- Kuppai Vandi Drivers & Rapido-Style Map -->
+    <string name="drivers_gps_title">Kuppai Vandi Live Map</string>
+    <string name="drivers_gps_subtitle">Add drivers, broadcast phone GPS &amp; track live movement</string>
+    <string name="drivers_add_btn">+ Add Driver</string>
+    <string name="drivers_broadcast_gps">Broadcast My Phone GPS</string>
+    <string name="drivers_stop_gps">Stop Phone GPS</string>
+
+    <!-- In-App Email -->
+    <string name="in_app_email_title">In-App Eco Email</string>
+    <string name="in_app_email_subtitle">Compose, send &amp; track environmental letters inside the app</string>
+
+    <!-- Greta Thunberg & Environment Saviours -->
+    <string name="greta_hub_title">Greta Thunberg &amp; Saviours</string>
+    <string name="greta_hub_subtitle">Climate strikes, movements &amp; auto-follow world eco-champions</string>
+    <string name="saviours_autofollow_label">Auto-Follow All Environment Saviours (FB / IG / X)</string>
+
+    <!-- Energy Saving Appliances -->
+    <string name="energy_appliances_title">Energy Saving Appliances</string>
+    <string name="energy_appliances_subtitle">BEE 5-Star, BLDC &amp; Solar gear — compare savings &amp; buy in-app</string>
 </resources>

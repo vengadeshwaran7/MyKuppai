@@ -39,6 +39,11 @@ class CollectorAttendanceRepository(context: Context) {
     }
 
     fun observeCollectors(): Flow<List<GarbageCollector>> = callbackFlow {
+        if (Firebase.auth.currentUser == null) {
+            trySend(emptyList())
+            awaitClose { }
+            return@callbackFlow
+        }
         val reg = collectorsRef.addSnapshotListener { snap, error ->
             if (error != null) {
                 handleFirestoreError(error, OperationType.LIST, CallConstants.COLLECTORS_COLLECTION)
@@ -55,6 +60,11 @@ class CollectorAttendanceRepository(context: Context) {
     }
 
     fun observeAttendanceForDate(dateKey: String): Flow<List<CollectorAttendanceRecord>> = callbackFlow {
+        if (Firebase.auth.currentUser == null) {
+            trySend(emptyList())
+            awaitClose { }
+            return@callbackFlow
+        }
         val reg = attendanceRef
             .whereEqualTo("dateKey", dateKey)
             .addSnapshotListener { snap, error ->

@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.auth.GoogleSignInButton
 import com.example.location.GpsFetchResult
 import com.example.location.LocationHelper
 import com.example.model.NeighborhoodZone
@@ -69,13 +70,16 @@ fun ZoneProfileSheet(
         streetAddress: String,
         remindersEnabled: Boolean
     ) -> Unit,
+    onAuthSuccess: () -> Unit = {},
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var authError by remember { mutableStateOf<String?>(null) }
 
     var displayName by remember(profile) {
-        mutableStateOf(profile?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident")
+        mutableStateOf(profile?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident")
     }
     var streetAddress by remember(profile, fallbackAddress) {
         mutableStateOf(
@@ -141,12 +145,35 @@ fun ZoneProfileSheet(
                 )
             }
 
+            HorizontalDivider()
             if (!userEmail.isNullOrBlank()) {
-                HorizontalDivider()
                 Text(
-                    text = userEmail,
+                    text = "${lStr(R.string.drawer_cloud_synced)}: $userEmail",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Text(
+                    text = lStr(R.string.drawer_local_mode),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (authError != null) {
+                    Text(
+                        text = authError!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                GoogleSignInButton(
+                    onAuthSuccess = {
+                        authError = null
+                        onAuthSuccess()
+                    },
+                    onAuthError = { msg ->
+                        authError = msg
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -158,7 +185,7 @@ fun ZoneProfileSheet(
                 Button(
                     onClick = {
                         onSave(
-                            displayName.ifBlank { "MyKuppai Resident" },
+                            displayName.ifBlank { "NammaKuppai Resident" },
                             NeighborhoodZone.CHENNAI_CENTRAL,
                             streetAddress.trim(),
                             remindersEnabled
@@ -208,26 +235,28 @@ fun ZoneProfileSheet(
                     }
                 }
 
-                OutlinedButton(
-                    onClick = onSignOut,
-                    contentPadding = SmallButtonDefaults.ContentPadding,
-                    modifier = Modifier
-                        .heightIn(min = SmallButtonDefaults.MinHeight)
-                        .testTag("sign_out_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Logout,
-                        contentDescription = null,
-                        modifier = Modifier.size(SmallButtonDefaults.IconSize)
-                    )
-                    Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
-                    Text(
-                        text = lStr(R.string.action_sign_out),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
+                if (!userEmail.isNullOrBlank()) {
+                    OutlinedButton(
+                        onClick = onSignOut,
+                        contentPadding = SmallButtonDefaults.ContentPadding,
+                        modifier = Modifier
+                            .heightIn(min = SmallButtonDefaults.MinHeight)
+                            .testTag("sign_out_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Logout,
+                            contentDescription = null,
+                            modifier = Modifier.size(SmallButtonDefaults.IconSize)
+                        )
+                        Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
+                        Text(
+                            text = lStr(R.string.action_sign_out),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                 }
             }
         }

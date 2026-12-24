@@ -70,7 +70,7 @@ fun formatSupervisorWhatsAppMessage(report: DispatchReport): String {
     }
     val status = ReportStatus.fromRaw(report.status).normalized()
     return buildString {
-        appendLine("MyKuppai Sanitation Alert")
+        appendLine("NammaKuppai Sanitation Alert")
         appendLine("Category: ${issue.titleEn}")
         appendLine("Location: ${report.location}")
         appendLine("Status: ${status.id}")
@@ -923,9 +923,9 @@ class AdminRepository(
             db.collection("appSettings").document("public").set(
                 mapOf(
                     "donationUpiId" to cleanUpi,
-                    "donationPayeeName" to donationPayeeName.trim().take(80).ifBlank { "MyKuppai Green Initiatives" },
+                    "donationPayeeName" to donationPayeeName.trim().take(80).ifBlank { "NammaKuppai Green Initiatives" },
                     "privacyContactEmail" to privacyContactEmail.trim().take(120),
-                    "orgName" to orgName.trim().take(100).ifBlank { "MyKuppai Civic Community" },
+                    "orgName" to orgName.trim().take(100).ifBlank { "NammaKuppai Civic Community" },
                     "updatedBy" to adminUid,
                     "updatedAt" to FieldValue.serverTimestamp()
                 )

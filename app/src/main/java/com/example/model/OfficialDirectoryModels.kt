@@ -50,9 +50,9 @@ data class OfficialContact(
 data class AppPublicSettings(
     @DocumentId val id: String = "public",
     val donationUpiId: String = "vengu77@ybl",
-    val donationPayeeName: String = "MyKuppai Green Initiatives",
+    val donationPayeeName: String = "NammaKuppai Green Initiatives",
     val privacyContactEmail: String = "",
-    val orgName: String = "MyKuppai Civic Community",
+    val orgName: String = "NammaKuppai Civic Community",
     val updatedBy: String = "",
     @ServerTimestamp val updatedAt: Timestamp? = null
 )

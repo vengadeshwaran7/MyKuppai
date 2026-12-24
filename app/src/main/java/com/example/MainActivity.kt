@@ -46,12 +46,18 @@ import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocalShipping
@@ -60,8 +66,11 @@ import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Recycling
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -118,8 +127,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.admin.AdminActivity
 import com.example.admin.isHeadAdminUser
-import com.example.ai.MyKuppaiAiSheet
+import com.example.ai.NammaKuppaiAiSheet
 import com.example.ai.configureAppCheck
+import androidx.compose.material3.Button
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import com.example.auth.GoogleSignInButton
+import com.example.auth.onGoogleSignInClicked
 import com.example.auth.signOut
 import com.example.data.GreenBinRepository
 import com.example.location.GpsFetchResult
@@ -141,14 +155,23 @@ import com.example.ui.LongPressHelpHost
 import androidx.compose.material3.Surface
 import com.example.model.ReportIssueType
 import com.example.ui.AboutAppScreen
+import com.example.ui.CarbonFootprintScreen
 import com.example.ui.CivicQuickIssueSheet
+import com.example.ui.ConsultantsAndSavioursScreen
 import com.example.ui.DonateScreen
+import com.example.ui.EcoActionPollutionScreen
 import com.example.ui.EmergencyContactsDialog
+import com.example.ui.GreenFinanceAndCertsScreen
+import com.example.ui.InAppBrowserScreen
+import com.example.ui.LocalInAppBrowser
 import com.example.ui.MadeInTamilNaduBanner
+import com.example.ui.NewsBlogsIdeasProjectsScreen
 import com.example.ui.OfficialsDirectoryScreen
 import com.example.ui.PrivacyPolicyScreen
+import com.example.ui.RecyclersDirectoryScreen
 import com.example.ui.RewardsWalletScreen
 import com.example.ui.WardAlertsSheet
+import com.example.ui.WasteStreamsHubScreen
 import com.example.ui.ReportsScreen
 import com.example.ui.ReuseCornerScreen
 import com.example.ui.RulesGuideScreen
@@ -315,10 +338,17 @@ fun AppNavigation(
 
     var showBrandSplash by rememberSaveable { mutableStateOf(true) }
     var isSigningOut by remember { mutableStateOf(false) }
+    var inAppBrowserTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val superSnap by com.example.data.local.LocalSuperAppStore.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        com.example.data.local.LocalSuperAppStore.ensureLoaded(context)
+        com.example.data.local.SuperAppExtendedStore.ensureLoaded(context)
+    }
 
     CompositionLocalProvider(
         LocalAppResources provides localizedResources,
-        LocalAppLanguage provides currentLanguage
+        LocalAppLanguage provides currentLanguage,
+        LocalInAppBrowser provides { url, title -> inAppBrowserTarget = url to title }
     ) {
         LongPressHelpHost {
             Crossfade(
@@ -331,6 +361,7 @@ fun AppNavigation(
                         onFinished = { showBrandSplash = false }
                     )
                 } else {
+                    val activeRole = superSnap.selectedRole
                     when {
                         isSigningOut -> {
                             SigningOutScreen(isAdmin = false)
@@ -352,22 +383,48 @@ fun AppNavigation(
                             )
                         }
 
-                        currentUser == null -> {
+                        activeRole == com.example.data.local.AppRole.WORKER -> {
+                            com.example.ui.WorkerDashboardScreen(
+                                workerId = superSnap.activeWorkerId,
+                                currentLanguage = currentLanguage,
+                                onOpenLanguagePicker = { showLanguagePicker = true },
+                                onSwitchRole = {
+                                    com.example.data.local.LocalSuperAppStore.setRole(context, null)
+                                }
+                            )
+                        }
+
+                        currentUser == null && activeRole == null -> {
                             LoginScreen(
                                 currentLanguage = currentLanguage,
                                 onOpenLanguagePicker = { showLanguagePicker = true },
                                 onReplayBranding = { showBrandSplash = true },
+                                onSelectCitizen = {
+                                    com.example.data.local.LocalSuperAppStore.setRole(context, com.example.data.local.AppRole.CITIZEN)
+                                },
+                                onSelectWorker = { workerId ->
+                                    com.example.data.local.LocalSuperAppStore.setActiveWorker(context, workerId)
+                                    com.example.data.local.LocalSuperAppStore.setRole(context, com.example.data.local.AppRole.WORKER)
+                                },
+                                onSelectAdmin = {
+                                    com.example.data.local.LocalSuperAppStore.setRole(context, com.example.data.local.AppRole.ADMIN)
+                                    context.startActivity(
+                                        Intent(context, AdminActivity::class.java)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                },
                                 onAuthSuccess = { currentUser = Firebase.auth.currentUser }
                             )
                         }
 
                         else -> {
-                            val signedInUser = currentUser!!
-                            val isSupervisor = isHeadAdminUser(signedInUser)
-                            key(signedInUser.uid) {
-                                MyKuppaiScaffold(
-                                    userId = signedInUser.uid,
-                                    userEmail = signedInUser.email,
+                            val signedInUser = currentUser
+                            val effectiveUserId = signedInUser?.uid ?: "local_citizen"
+                            val isSupervisor = signedInUser?.let { isHeadAdminUser(it) } ?: false
+                            key(effectiveUserId) {
+                                NammaKuppaiScaffold(
+                                    userId = effectiveUserId,
+                                    userEmail = signedInUser?.email,
                                     isSupervisor = isSupervisor,
                                     localAddress = localAddress,
                                     onUpdateLocalAddress = { address ->
@@ -399,13 +456,21 @@ fun AppNavigation(
                     onDismiss = { showLanguagePicker = false }
                 )
             }
+
+            inAppBrowserTarget?.let { (url, title) ->
+                InAppBrowserScreen(
+                    initialUrl = url,
+                    title = title,
+                    onClose = { inAppBrowserTarget = null }
+                )
+            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MyKuppaiScaffold(
+private fun NammaKuppaiScaffold(
     userId: String,
     userEmail: String?,
     isSupervisor: Boolean,
@@ -502,7 +567,7 @@ private fun MyKuppaiScaffold(
         if (profileState is UiState.Success && (profileState as UiState.Success<UserProfile?>).data == null) {
             if (localAddress.isNotBlank()) {
                 viewModel.saveZoneSettings(
-                    displayName = Firebase.auth.currentUser?.displayName ?: "MyKuppai Resident",
+                    displayName = Firebase.auth.currentUser?.displayName ?: "NammaKuppai Resident",
                     zone = NeighborhoodZone.CHENNAI_CENTRAL,
                     streetAddress = localAddress,
                     remindersEnabled = true
@@ -548,7 +613,7 @@ private fun MyKuppaiScaffold(
                 callManager.acceptIncomingCall(room)
             } else {
                 val callerName = Firebase.auth.currentUser?.displayName
-                    ?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+                    ?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
                 callManager.startOutgoingCall(
                     callerName = callerName,
                     calleeId = com.example.model.CallConstants.ADMIN_SUPPORT_CALLEE_ID,
@@ -636,9 +701,31 @@ private fun MyKuppaiScaffold(
     val isOnline by offlineQueue.isOnline.collectAsStateWithLifecycle()
     val pendingOfflineItems by offlineQueue.pendingItems.collectAsStateWithLifecycle()
 
-    var activeVans by remember { mutableStateOf<List<com.example.model.VanLocation>>(emptyList()) }
+    val activeVansState = remember { mutableStateOf<List<com.example.model.VanLocation>>(emptyList()) }
+    var activeVans by activeVansState
     var myDustbinRequests by remember { mutableStateOf<List<com.example.model.DustbinRequest>>(emptyList()) }
-    LaunchedEffect(userId) {
+    val greenCreditRepo = remember(context) { com.example.data.GreenCreditAndBusinessRepository(context.applicationContext) }
+    var gcListings by remember { mutableStateOf<List<com.example.model.GreenCreditListing>>(emptyList()) }
+    var myGcTrades by remember { mutableStateOf<List<com.example.model.GreenCreditTrade>>(emptyList()) }
+    var gcBusinesses by remember { mutableStateOf<List<com.example.model.BigBusiness>>(emptyList()) }
+    val localOpsState by com.example.data.local.LocalCivicOpsStore.state.collectAsStateWithLifecycle()
+    val isCloudSignedIn = com.google.firebase.Firebase.auth.currentUser != null
+    LaunchedEffect(Unit) {
+        com.example.data.local.LocalCivicOpsStore.ensureLoaded(context)
+    }
+    LaunchedEffect(userId, isCloudSignedIn, localOpsState) {
+        if (!isCloudSignedIn) {
+            val today = com.example.data.CollectorAttendanceRepository.todayDateKey()
+            activeVans = localOpsState.activeVans
+            myDustbinRequests = localOpsState.dustbinRequests
+            reportFeedbackMap = localOpsState.reportFeedbackMap
+            allCollectors = localOpsState.collectors
+            todayAttendance = localOpsState.attendanceByDate[today].orEmpty()
+            gcListings = localOpsState.gcListings
+            myGcTrades = localOpsState.gcTrades.filter { it.sellerId == userId || it.buyerId == userId }
+            gcBusinesses = localOpsState.bigBusinesses
+            return@LaunchedEffect
+        }
         val today = com.example.data.CollectorAttendanceRepository.todayDateKey()
         launch { upgradesRepo.observeActiveVans().collect { activeVans = it } }
         launch { upgradesRepo.observeDustbinRequests(forUserId = userId).collect { myDustbinRequests = it } }
@@ -646,11 +733,14 @@ private fun MyKuppaiScaffold(
         launch { callSignalingRepo.observeIncomingCalls(userId, isAdmin = false).collect { incomingCallRoom = it } }
         launch { collectorRepo.observeCollectors().collect { allCollectors = it } }
         launch { collectorRepo.observeAttendanceForDate(today).collect { todayAttendance = it } }
+        launch { greenCreditRepo.observeCreditListings().collect { gcListings = it } }
+        launch { greenCreditRepo.observeTradesForUser(userId).collect { myGcTrades = it } }
+        launch { greenCreditRepo.observeBigBusinesses().collect { gcBusinesses = it } }
     }
 
-    // Auto-flush offline queue when connectivity returns
-    LaunchedEffect(isOnline, pendingOfflineItems.size) {
-        if (!isOnline || pendingOfflineItems.isEmpty()) return@LaunchedEffect
+    // Auto-flush offline queue when connectivity returns while signed in
+    LaunchedEffect(isOnline, pendingOfflineItems.size, isCloudSignedIn) {
+        if (!isOnline || pendingOfflineItems.isEmpty() || !isCloudSignedIn) return@LaunchedEffect
         val itemsToSync = pendingOfflineItems.toList()
         itemsToSync.forEach { item ->
             when (item.type) {
@@ -773,7 +863,7 @@ private fun MyKuppaiScaffold(
                 is GpsFetchResult.Success -> {
                     onUpdateLocalAddress(result.formattedAddress)
                     viewModel.saveZoneSettings(
-                        displayName = profile?.displayName?.ifBlank { "MyKuppai Resident" } ?: "MyKuppai Resident",
+                        displayName = profile?.displayName?.ifBlank { "NammaKuppai Resident" } ?: "NammaKuppai Resident",
                         zone = activeZone,
                         streetAddress = result.formattedAddress,
                         remindersEnabled = profile?.remindersEnabled ?: true
@@ -832,10 +922,10 @@ private fun MyKuppaiScaffold(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                            text = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -854,6 +944,49 @@ private fun MyKuppaiScaffold(
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
+                        if (!userEmail.isNullOrBlank()) {
+                            Text(
+                                text = "${lStr(R.string.drawer_cloud_synced)} • $userEmail",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (isSupervisor) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        scope.launch { drawerState.close() }
+                                        context.startActivity(
+                                            Intent(context, AdminActivity::class.java)
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    },
+                                    contentPadding = SmallButtonDefaults.ContentPadding,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .testTag("drawer_open_admin_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AdminPanelSettings,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(lStr(R.string.action_open_admin_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        } else {
+                            GoogleSignInButton(
+                                onAuthSuccess = {
+                                    scope.launch { drawerState.close() }
+                                },
+                                onAuthError = { msg ->
+                                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                     HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
@@ -884,6 +1017,27 @@ private fun MyKuppaiScaffold(
                             .padding(horizontal = 12.dp)
                             .longPressHelp(lStr(R.string.help_lp_sidebar_rewards))
                             .testTag("sidebar_rewards_wallet")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.gc_drawer_label),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "GREEN_CREDITS",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "GREEN_CREDITS"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Eco, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_green_credits")
                     )
 
                     NavigationDrawerItem(
@@ -971,6 +1125,391 @@ private fun MyKuppaiScaffold(
                         modifier = Modifier
                             .padding(horizontal = 12.dp)
                             .testTag("sidebar_swachh_wiki")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.recyclers_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "RECYCLERS_NEARBY",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "RECYCLERS_NEARBY"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Recycling, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_recyclers_nearby")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.recycling_wiki_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "RECYCLING_WIKI",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "RECYCLING_WIKI"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.MenuBook, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_recycling_wiki")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.schemes_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "GOVT_SCHEMES",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "GOVT_SCHEMES"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.AccountBalance, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_govt_schemes")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.scand_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "SCANDINAVIAN_HUB",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "SCANDINAVIAN_HUB"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Public, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_scand_hub")
+                    )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(
+                        text = lStr(R.string.sidebar_section_superapp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.recyclers_directory_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "RECYCLERS_DIRECTORY",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "RECYCLERS_DIRECTORY"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Recycling, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_recyclers_directory")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.green_finance_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "GREEN_FINANCE",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "GREEN_FINANCE"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_green_finance")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.eco_pollution_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "ECO_POLLUTION_UN",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "ECO_POLLUTION_UN"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Eco, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_eco_pollution_un")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.waste_streams_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "WASTE_STREAMS",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "WASTE_STREAMS"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_waste_streams")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.carbon_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "CARBON_FOOTPRINT",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "CARBON_FOOTPRINT"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Assessment, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_carbon_footprint")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.media_ideas_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "NEWS_IDEAS_PROJECTS",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "NEWS_IDEAS_PROJECTS"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Lightbulb, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_news_ideas_projects")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.consultants_saviours_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "CONSULTANTS_SAVIOURS",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "CONSULTANTS_SAVIOURS"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Groups, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_consultants_saviours")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.protest_hub_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "PROTEST_HUB",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "PROTEST_HUB"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Flag, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_protest_hub")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.household_bins_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "HOUSEHOLD_BINS",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "HOUSEHOLD_BINS"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_household_bins")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.drivers_gps_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "KUPPAI_VANDI_TRACKER",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "KUPPAI_VANDI_TRACKER"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.GpsFixed, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_kuppai_vandi_tracker")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.in_app_email_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "IN_APP_EMAIL",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "IN_APP_EMAIL"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Email, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_in_app_email")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.greta_hub_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "GRETA_CLIMATE_HUB",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "GRETA_CLIMATE_HUB"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Campaign, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_greta_hub")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.energy_appliances_title),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = activeSidebarScreen == "ENERGY_APPLIANCES",
+                        onClick = {
+                            showChat = false
+                            showLeaderboard = false
+                            activeSidebarScreen = "ENERGY_APPLIANCES"
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(Icons.Rounded.Bolt, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_energy_appliances")
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = lStr(R.string.action_switch_role),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            com.example.data.local.LocalSuperAppStore.setRole(context, null)
+                        },
+                        icon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null) },
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .testTag("sidebar_switch_role")
                     )
 
                     NavigationDrawerItem(
@@ -1560,7 +2099,7 @@ private fun MyKuppaiScaffold(
                     OfficialsDirectoryScreen(
                         currentUserId = userId,
                         isAdmin = isSupervisor,
-                        submittedByName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                        submittedByName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                         communityOfficialsState = officialContactsState,
                         onAddOfficial = { district, level, designation, name, localBody, phone, email, address, onDone ->
                             viewModel.addOfficialContact(
@@ -1572,7 +2111,7 @@ private fun MyKuppaiScaffold(
                                 phone = phone,
                                 email = email,
                                 officeAddress = address,
-                                submittedByName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                                submittedByName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                                 onSuccess = onDone
                             )
                         },
@@ -1621,11 +2160,19 @@ private fun MyKuppaiScaffold(
                         completedQuizIds = completedWikiQuizIds,
                         onAwardQuizPoints = { topicId, topicTitle, onDone ->
                             scope.launch {
-                                val res = upgradesRepo.claimWikiQuizPoints(
-                                    userId = userId,
-                                    topicId = topicId,
-                                    topicTitle = topicTitle
-                                )
+                                val res = if (Firebase.auth.currentUser == null) {
+                                    com.example.data.local.LocalCivicOpsStore.claimWikiQuizPoints(
+                                        context = context,
+                                        topicId = topicId,
+                                        topicTitle = topicTitle
+                                    )
+                                } else {
+                                    upgradesRepo.claimWikiQuizPoints(
+                                        userId = userId,
+                                        topicId = topicId,
+                                        topicTitle = topicTitle
+                                    )
+                                }
                                 val awarded = res.getOrDefault(false)
                                 onDone(awarded)
                                 if (awarded) {
@@ -1636,16 +2183,190 @@ private fun MyKuppaiScaffold(
                         onBack = { activeSidebarScreen = null },
                         modifier = contentModifier
                     )
+                } else if (activeSidebarScreen == "RECYCLERS_NEARBY") {
+                    com.example.ui.RecyclersNearbyScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "RECYCLING_WIKI") {
+                    com.example.ui.RecyclingWikiScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "GOVT_SCHEMES") {
+                    com.example.ui.SchemesHubScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "SCANDINAVIAN_HUB") {
+                    com.example.ui.ScandinavianHubScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "RECYCLERS_DIRECTORY") {
+                    RecyclersDirectoryScreen(
+                        onOpenMap = { activeSidebarScreen = "RECYCLERS_NEARBY" },
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "GREEN_FINANCE") {
+                    GreenFinanceAndCertsScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "ECO_POLLUTION_UN") {
+                    EcoActionPollutionScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "WASTE_STREAMS") {
+                    WasteStreamsHubScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "CARBON_FOOTPRINT") {
+                    CarbonFootprintScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "NEWS_IDEAS_PROJECTS") {
+                    NewsBlogsIdeasProjectsScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "CONSULTANTS_SAVIOURS") {
+                    ConsultantsAndSavioursScreen(
+                        onBack = { activeSidebarScreen = null },
+                        onOpenGretaHub = { activeSidebarScreen = "GRETA_CLIMATE_HUB" },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "PROTEST_HUB") {
+                    com.example.ui.EnvironmentalProtestScreen(
+                        onBack = { activeSidebarScreen = null },
+                        onOpenInAppEmail = { activeSidebarScreen = "IN_APP_EMAIL" },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "HOUSEHOLD_BINS") {
+                    com.example.ui.HouseholdFourBinScreen(
+                        defaultAddress = defaultAddress.ifBlank { lStr(activeZone.labelRes) },
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "KUPPAI_VANDI_TRACKER") {
+                    com.example.ui.KuppaiVandiDriversMapScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "IN_APP_EMAIL") {
+                    com.example.ui.InAppEmailScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "GRETA_CLIMATE_HUB") {
+                    com.example.ui.GretaAndSavioursScreen(
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "ENERGY_APPLIANCES") {
+                    com.example.ui.EnergyAppliancesScreen(
+                        defaultAddress = defaultAddress.ifBlank { lStr(activeZone.labelRes) },
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
+                } else if (activeSidebarScreen == "GREEN_CREDITS") {
+                    val citizenDisplayName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen"
+                    com.example.ui.GreenCreditsScreen(
+                        userId = userId,
+                        userName = citizenDisplayName,
+                        zone = activeZone,
+                        totalEcoPoints = totalEcoPts.toInt(),
+                        listings = gcListings,
+                        myTrades = myGcTrades,
+                        allBusinesses = gcBusinesses,
+                        onCreateSellListing = { amount, priceInr, note ->
+                            scope.launch {
+                                val res = if (Firebase.auth.currentUser == null) {
+                                    com.example.data.local.LocalCivicOpsStore.createGreenCreditListing(
+                                        context = context,
+                                        listingType = com.example.model.CreditListingType.SELL,
+                                        creatorId = userId,
+                                        creatorName = citizenDisplayName,
+                                        isBusiness = false,
+                                        businessId = "",
+                                        businessName = "",
+                                        zone = activeZone,
+                                        creditsAmount = amount,
+                                        pricePerCreditInr = priceInr,
+                                        note = note
+                                    )
+                                } else {
+                                    greenCreditRepo.createListing(
+                                        listingType = com.example.model.CreditListingType.SELL,
+                                        creatorName = citizenDisplayName,
+                                        isBusiness = false,
+                                        businessId = "",
+                                        businessName = "",
+                                        zone = activeZone,
+                                        creditsAmount = amount,
+                                        pricePerCreditInr = priceInr,
+                                        note = note
+                                    )
+                                }
+                                snackbarHostState.showSnackbar(
+                                    if (res.isSuccess) appRes.getString(R.string.gc_toast_listing_created)
+                                    else (res.exceptionOrNull()?.message ?: "Failed")
+                                )
+                            }
+                        },
+                        onAcceptListing = { listing ->
+                            scope.launch {
+                                val res = if (Firebase.auth.currentUser == null) {
+                                    com.example.data.local.LocalCivicOpsStore.acceptGreenCreditListing(
+                                        context = context,
+                                        listing = listing,
+                                        actorId = userId,
+                                        actorName = citizenDisplayName,
+                                        asAdminForBusiness = null
+                                    )
+                                } else {
+                                    greenCreditRepo.acceptListing(
+                                        listing = listing,
+                                        actorName = citizenDisplayName,
+                                        asAdminForBusiness = null
+                                    )
+                                }
+                                snackbarHostState.showSnackbar(
+                                    if (res.isSuccess) appRes.getString(R.string.gc_toast_trade_done)
+                                    else (res.exceptionOrNull()?.message ?: "Trade failed")
+                                )
+                            }
+                        },
+                        onCancelListing = { listingId ->
+                            scope.launch {
+                                val res = if (Firebase.auth.currentUser == null) {
+                                    com.example.data.local.LocalCivicOpsStore.cancelGreenCreditListing(context, listingId)
+                                } else {
+                                    greenCreditRepo.cancelListing(listingId)
+                                }
+                                snackbarHostState.showSnackbar(
+                                    if (res.isSuccess) appRes.getString(R.string.gc_toast_cancelled)
+                                    else (res.exceptionOrNull()?.message ?: "Cancel failed")
+                                )
+                            }
+                        },
+                        onBack = { activeSidebarScreen = null },
+                        modifier = contentModifier
+                    )
                 } else if (activeSidebarScreen == "REWARDS_WALLET") {
                     RewardsWalletScreen(
-                        citizenName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                        citizenName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                         wardOrStreet = defaultAddress.ifBlank { lStr(activeZone.labelRes) },
                         zone = activeZone,
                         totalEarnedPoints = totalEcoPts,
                         redemptionsState = myRedemptionsState,
                         onRedeem = { rewardType, rewardTitle, availableBalance, upiId, onDone ->
                             viewModel.submitRewardRedemption(
-                                userName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                                userName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                                 wardOrStreet = defaultAddress.ifBlank { appRes.getString(activeZone.labelRes) },
                                 zone = activeZone,
                                 rewardType = rewardType,
@@ -1667,12 +2388,13 @@ private fun MyKuppaiScaffold(
                         onSendMissedPickup = { dateIso, onDone ->
                             viewModel.submitMissedPickupAlert(
                                 streetAddress = defaultAddress.ifBlank { appRes.getString(activeZone.labelRes) },
-                                reporterName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                                reporterName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                                 zone = activeZone,
                                 dateLabel = dateIso,
                                 onComplete = onDone
                             )
                         },
+                        onOpenDriversMap = { activeSidebarScreen = "KUPPAI_VANDI_TRACKER" },
                         onBack = { activeSidebarScreen = null },
                         modifier = contentModifier
                     )
@@ -1680,13 +2402,13 @@ private fun MyKuppaiScaffold(
                     ReuseCornerScreen(
                         currentUserId = userId,
                         isAdmin = isSupervisor,
-                        ownerName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                        ownerName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                         wardOrStreet = defaultAddress.ifBlank { lStr(activeZone.labelRes) },
                         zone = activeZone,
                         itemsState = reuseItemsState,
                         onCreateItem = { cat, title, photo, phone, onSuccess ->
                             viewModel.createReuseItem(
-                                ownerName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                                ownerName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                                 wardOrStreet = defaultAddress.ifBlank { appRes.getString(activeZone.labelRes) },
                                 zone = activeZone,
                                 category = cat,
@@ -1721,7 +2443,7 @@ private fun MyKuppaiScaffold(
                     CitizenChatScreen(
                         currentUserId = userId,
                         currentUserName = profile?.displayName?.ifBlank { Firebase.auth.currentUser?.displayName.orEmpty() }
-                            ?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                            ?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                         currentUserWard = defaultAddress.ifBlank { lStr(activeZone.labelRes) },
                         currentZoneId = activeZone.id,
                         initialTab = chatInitialTab,
@@ -1752,12 +2474,50 @@ private fun MyKuppaiScaffold(
                             viewModel.deleteChatMessage(threadId, msgId)
                         },
                         onStartVoiceCall = {
-                            incomingCallRoom = null
-                            requestCallPermissions(com.example.model.CallType.VOICE)
+                            if (Firebase.auth.currentUser == null) {
+                                scope.launch {
+                                    val res = snackbarHostState.showSnackbar(
+                                        message = appRes.getString(R.string.call_requires_google_signin),
+                                        actionLabel = appRes.getString(R.string.call_signin_action),
+                                        duration = SnackbarDuration.Long
+                                    )
+                                    if (res == SnackbarResult.ActionPerformed) {
+                                        onGoogleSignInClicked(
+                                            context = context,
+                                            credentialManager = credentialManager,
+                                            onAuthSuccess = {},
+                                            onAuthError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                                            scope = scope
+                                        )
+                                    }
+                                }
+                            } else {
+                                incomingCallRoom = null
+                                requestCallPermissions(com.example.model.CallType.VOICE)
+                            }
                         },
                         onStartVideoCall = {
-                            incomingCallRoom = null
-                            requestCallPermissions(com.example.model.CallType.VIDEO)
+                            if (Firebase.auth.currentUser == null) {
+                                scope.launch {
+                                    val res = snackbarHostState.showSnackbar(
+                                        message = appRes.getString(R.string.call_requires_google_signin),
+                                        actionLabel = appRes.getString(R.string.call_signin_action),
+                                        duration = SnackbarDuration.Long
+                                    )
+                                    if (res == SnackbarResult.ActionPerformed) {
+                                        onGoogleSignInClicked(
+                                            context = context,
+                                            credentialManager = credentialManager,
+                                            onAuthSuccess = {},
+                                            onAuthError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                                            scope = scope
+                                        )
+                                    }
+                                }
+                            } else {
+                                incomingCallRoom = null
+                                requestCallPermissions(com.example.model.CallType.VIDEO)
+                            }
                         },
                         modifier = contentModifier
                     )
@@ -1794,7 +2554,7 @@ private fun MyKuppaiScaffold(
                             onUpdateLocalAddress = { newAddr ->
                                 onUpdateLocalAddress(newAddr)
                                 viewModel.saveZoneSettings(
-                                    displayName = profile?.displayName?.ifBlank { "MyKuppai Resident" } ?: "MyKuppai Resident",
+                                    displayName = profile?.displayName?.ifBlank { "NammaKuppai Resident" } ?: "NammaKuppai Resident",
                                     zone = activeZone,
                                     streetAddress = newAddr,
                                     remindersEnabled = profile?.remindersEnabled ?: true
@@ -1827,16 +2587,38 @@ private fun MyKuppaiScaffold(
                             myDustbinRequests = myDustbinRequests,
                             onRateDustbin = { binId, stars ->
                                 scope.launch {
-                                    upgradesRepo.rateDustbin(
-                                        binId = binId,
-                                        userId = userId,
-                                        userName = profile?.displayName?.ifBlank { "Citizen" } ?: "Citizen",
-                                        stars = stars
-                                    )
+                                    if (Firebase.auth.currentUser == null) {
+                                        com.example.data.local.LocalCivicOpsStore.rateDustbin(context, binId, stars)
+                                    } else {
+                                        upgradesRepo.rateDustbin(
+                                            binId = binId,
+                                            userId = userId,
+                                            userName = profile?.displayName?.ifBlank { "Citizen" } ?: "Citizen",
+                                            stars = stars
+                                        )
+                                    }
                                 }
                             },
                             onSubmitDustbinRequest = { street, binType, reason, lat, lon, photo, done ->
-                                if (!offlineQueue.checkCurrentlyOnline()) {
+                                if (Firebase.auth.currentUser == null) {
+                                    scope.launch {
+                                        val res = com.example.data.local.LocalCivicOpsStore.submitDustbinRequest(
+                                            context = context,
+                                            userName = profile?.displayName?.ifBlank { "Citizen" } ?: "Citizen",
+                                            zone = activeZone,
+                                            streetOrWard = street,
+                                            binType = binType,
+                                            reason = reason,
+                                            latitude = lat,
+                                            longitude = lon,
+                                            photoData = photo
+                                        )
+                                        if (res.isSuccess) {
+                                            snackbarHostState.showSnackbar(appRes.getString(R.string.dustbin_request_saved_toast))
+                                        }
+                                        done()
+                                    }
+                                } else if (!offlineQueue.checkCurrentlyOnline()) {
                                     offlineQueue.enqueue(
                                         com.example.model.OfflineQueueItem(
                                             id = "dq_${System.currentTimeMillis()}",
@@ -1922,14 +2704,22 @@ private fun MyKuppaiScaffold(
                             feedbackMap = reportFeedbackMap,
                             onSubmitReportFeedback = { reportId, satisfied, rating, reopenRequested ->
                                 scope.launch {
-                                    val res = upgradesRepo.submitReportFeedback(
-                                        reportId = reportId,
-                                        userId = userId,
-                                        satisfied = satisfied,
-                                        rating = rating,
-                                        reopenRequested = reopenRequested,
-                                        note = if (reopenRequested) "Citizen requested reopen" else "Verified clean"
-                                    )
+                                    val res = if (Firebase.auth.currentUser == null) {
+                                        com.example.data.local.LocalCivicOpsStore.submitReportFeedback(
+                                            context = context,
+                                            reportId = reportId,
+                                            reopenRequested = reopenRequested
+                                        )
+                                    } else {
+                                        upgradesRepo.submitReportFeedback(
+                                            reportId = reportId,
+                                            userId = userId,
+                                            satisfied = satisfied,
+                                            rating = rating,
+                                            reopenRequested = reopenRequested,
+                                            note = if (reopenRequested) "Citizen requested reopen" else "Verified clean"
+                                        )
+                                    }
                                     if (res.isSuccess) {
                                         snackbarHostState.showSnackbar(
                                             appRes.getString(
@@ -2001,7 +2791,7 @@ private fun MyKuppaiScaffold(
                             onUpdateLocalAddress = { newAddr ->
                                 onUpdateLocalAddress(newAddr)
                                 viewModel.saveZoneSettings(
-                                    displayName = profile?.displayName?.ifBlank { "MyKuppai Resident" } ?: "MyKuppai Resident",
+                                    displayName = profile?.displayName?.ifBlank { "NammaKuppai Resident" } ?: "NammaKuppai Resident",
                                     zone = activeZone,
                                     streetAddress = newAddr,
                                     remindersEnabled = profile?.remindersEnabled ?: true
@@ -2028,13 +2818,20 @@ private fun MyKuppaiScaffold(
                             onClaimComposting = { photoData, note, onDone ->
                                 if (!claimedCompostToday) {
                                     scope.launch {
-                                        val res = upgradesRepo.submitCompostProof(
-                                            userId = userId,
-                                            userName = profile?.displayName?.ifBlank { "Citizen" } ?: "Citizen",
-                                            zone = activeZone,
-                                            note = note,
-                                            photoData = photoData
-                                        )
+                                        val res = if (Firebase.auth.currentUser == null) {
+                                            com.example.data.local.LocalCivicOpsStore.submitCompostProof(
+                                                context = context,
+                                                photoData = photoData
+                                            )
+                                        } else {
+                                            upgradesRepo.submitCompostProof(
+                                                userId = userId,
+                                                userName = profile?.displayName?.ifBlank { "Citizen" } ?: "Citizen",
+                                                zone = activeZone,
+                                                note = note,
+                                                photoData = photoData
+                                            )
+                                        }
                                         if (res.isSuccess) {
                                             localCompostClaimed = true
                                             snackbarHostState.showSnackbar(appRes.getString(R.string.compost_verified_awarded_toast))
@@ -2058,7 +2855,7 @@ private fun MyKuppaiScaffold(
     }
 
     if (showAiSheet) {
-        MyKuppaiAiSheet(
+        NammaKuppaiAiSheet(
             onDismiss = { showAiSheet = false }
         )
     }
@@ -2070,6 +2867,9 @@ private fun MyKuppaiScaffold(
             userEmail = userEmail,
             isSupervisor = isSupervisor,
             onDismiss = { showZoneSheet = false },
+            onAuthSuccess = {
+                scope.launch { snackbarHostState.showSnackbar(appRes.getString(R.string.drawer_cloud_synced)) }
+            },
             onSave = { name, zone, address, reminders ->
                 onUpdateLocalAddress(address)
                 viewModel.saveZoneSettings(name, zone, address, reminders) {
@@ -2102,7 +2902,7 @@ private fun MyKuppaiScaffold(
                     issueType = issueType,
                     location = loc,
                     note = note,
-                    reporterName = profile?.displayName?.ifBlank { "MyKuppai Citizen" } ?: "MyKuppai Citizen",
+                    reporterName = profile?.displayName?.ifBlank { "NammaKuppai Citizen" } ?: "NammaKuppai Citizen",
                     zone = activeZone,
                     onSuccess = { quickIssueTarget = null }
                 )

@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">நம்ம குப்பை</string>
     <string name="action_sign_in_google">Google மூலம் உள்நுழையவும்</string>
     <string name="auth_headline">தூய்மை இந்தியா, எளிய குப்பை மேலாண்மை</string>
     <string name="auth_subtitle">ஈர மற்றும் உலர் குப்பை நாட்களைப் பார்க்கவும், பெரிய பொருள் சேகரிப்பை முன்பதிவு செய்யவும், புகார் அளிக்கவும்.</string>
@@ -280,9 +281,9 @@
     <string name="spot_fix_empty_subtitle">குப்பை புகார் அளித்து சுத்தம் எனக் குறித்தால் இங்கே தெரியும்.</string>
     <string name="spot_before">முன்</string>
     <string name="spot_after">பின்</string>
-    <string name="whatsapp_share_report_msg">MyKuppai மூலம் %2$s அருகே %1$s புகார் அளித்துள்ளேன் — நமது தெருவைத் தூய்மையாக வைப்போம்!</string>
-    <string name="whatsapp_share_streak_msg">MyKuppai-ல் %1$d நாட்கள் தொடர்ந்து குப்பையைப் பிரித்து வழங்கியுள்ளேன்!</string>
-    <string name="whatsapp_share_spotfix_msg">%1$s அருகே குப்பை சுத்தம் செய்யப்பட்டது — MyKuppai மூலம் புகார்.</string>
+    <string name="whatsapp_share_report_msg">NammaKuppai மூலம் %2$s அருகே %1$s புகார் அளித்துள்ளேன் — நமது தெருவைத் தூய்மையாக வைப்போம்!</string>
+    <string name="whatsapp_share_streak_msg">NammaKuppai-ல் %1$d நாட்கள் தொடர்ந்து குப்பையைப் பிரித்து வழங்கியுள்ளேன்!</string>
+    <string name="whatsapp_share_spotfix_msg">%1$s அருகே குப்பை சுத்தம் செய்யப்பட்டது — NammaKuppai மூலம் புகார்.</string>
 
     <string name="leaderboard_badges_title">தூய்மைத் தரவரிசை &amp; விருதுகள்</string>
     <string name="leaderboard_badges_subtitle">தெரு தரவரிசை மற்றும் விருதுகள்</string>
@@ -294,7 +295,7 @@
     <string name="active_households_count">%1$d குடும்பங்கள் இணைந்துள்ளன</string>
     <string name="cleanest_street_badge_bilingual">மாதத்தின் தூய்மையான தெரு</string>
     <string name="action_share_rank_whatsapp">வாட்ஸ்அப்பில் பகிர்</string>
-    <string name="whatsapp_share_rank_msg">எங்கள் தெரு (%1$s) MyKuppai-ல் #%2$d இடத்தில் (%3$d புள்ளிகள்) உள்ளது! நீங்களும் இணையுங்கள்.</string>
+    <string name="whatsapp_share_rank_msg">எங்கள் தெரு (%1$s) NammaKuppai-ல் #%2$d இடத்தில் (%3$d புள்ளிகள்) உள்ளது! நீங்களும் இணையுங்கள்.</string>
     <string name="badges_grid_title">எனது சுற்றுச்சூழல் விருதுகள்</string>
     <string name="badges_grid_subtitle">உங்கள் புள்ளிகள் மற்றும் புகார்களின் அடிப்படையில் கிடைக்கும்</string>
 
@@ -321,7 +322,7 @@
     <string name="brand_splash_audio_active">பிராண்ட் ஒலி</string>
     <string name="brand_splash_muted">ஒலி நிறுத்தம்</string>
     <string name="brand_splash_skip">தவிர்க்க</string>
-    <string name="brand_splash_logo_cd">MyKuppai சின்னம்</string>
+    <string name="brand_splash_logo_cd">NammaKuppai சின்னம்</string>
     <string name="action_replay_branding">பிராண்ட் அறிமுகம் பார்</string>
 
     <string name="citizen_ward_alert_label">மாநகராட்சி அறிவிப்பு</string>
@@ -337,7 +338,7 @@
     <string name="broadcast_priority_info">தகவல்</string>
     <string name="broadcast_priority_urgent">அவசர அறிவிப்பு</string>
 
-    <string name="admin_auth_headline">MyKuppai நிர்வாக மையம்</string>
+    <string name="admin_auth_headline">NammaKuppai நிர்வாக மையம்</string>
     <string name="admin_auth_subtitle">குப்பை சேகரிப்பு பணி ஒதுக்கீடு, புகார் தீர்வு மற்றும் வார்டு அறிவிப்புகளை நேரலையில் நிர்வகிக்கவும்.</string>
     <string name="admin_pill_live_dispatch">நேரலை ஒதுக்கீடு</string>
     <string name="admin_pill_report_triage">புகார் தீர்வு</string>
@@ -368,7 +369,7 @@
     <string name="admin_section_active_pickups">சேகரிப்பு வரிசை</string>
 
     <string name="admin_broadcast_title">குடிமக்களுக்கு வார்டு அறிவிப்பு அனுப்பு</string>
-    <string name="admin_broadcast_subtitle">MyKuppai முகப்பில் தோன்றி ஒலி எச்சரிக்கையுடன் புஷ் அறிவிப்பு அனுப்பும்</string>
+    <string name="admin_broadcast_subtitle">NammaKuppai முகப்பில் தோன்றி ஒலி எச்சரிக்கையுடன் புஷ் அறிவிப்பு அனுப்பும்</string>
     <string name="admin_broadcast_sound_badge">குடிமக்களின் போனில் ஒலி எச்சரிக்கையுடன் புஷ் அறிவிப்பு உடனே வரும்</string>
     <string name="admin_broadcast_title_hint">அறிவிப்பு தலைப்பு</string>
     <string name="admin_broadcast_msg_hint">குடிமக்களுக்கான நேரம் அல்லது வழிமுறை…</string>
@@ -407,13 +408,13 @@
     <string name="admin_assigned_to_fmt">பொறுப்பு: %1$s</string>
     <string name="admin_broadcast_history_title">வெளியிடப்பட்ட அறிவிப்புகள்</string>
     <string name="admin_action_delete_alert">அறிவிப்பை நீக்கு</string>
-    <string name="action_open_admin_app">MyKuppai Admin திற</string>
+    <string name="action_open_admin_app">NammaKuppai Admin திற</string>
     <string name="action_switch_citizen_app">குடிமக்கள் செயலி</string>
     <string name="admin_portal_card_title">பணியாளர் &amp; பிரதிநிதி செயலி</string>
-    <string name="admin_portal_card_subtitle">நேரலை சேகரிப்பு &amp; புகார் நிர்வாகத்திற்கு MyKuppai Admin செல்லவும்</string>
+    <string name="admin_portal_card_subtitle">நேரலை சேகரிப்பு &amp; புகார் நிர்வாகத்திற்கு NammaKuppai Admin செல்லவும்</string>
     <string name="admin_brand_tagline">நிர்வாக மையம் • நேரலை சேவை</string>
     <string name="admin_brand_subtitle">சேகரிப்பு • புகார் தீர்வு • வார்டு அறிவிப்பு</string>
-    <string name="admin_brand_logo_cd">MyKuppai Admin சின்னம்</string>
+    <string name="admin_brand_logo_cd">NammaKuppai Admin சின்னம்</string>
     <string name="admin_simple_pickups_desc">குடிமக்களின் சேகரிப்பு பதிவுகள் இங்கே நேரலையில் வரும். பணியை ஏற்று முடிந்தது எனக் குறிக்கவும்.</string>
     <string name="admin_simple_reports_desc">குப்பை புகார்கள் இங்கே நேரலையில் வரும். நடவடிக்கை தொடங்கி சுத்தம் செய்ததாகக் குறிக்கவும்.</string>
     <string name="admin_action_alert_ward">அறிவிப்பு</string>
@@ -525,8 +526,8 @@
 
     <string name="toast_action_language">செயலியின் மொழியை தமிழ் மற்றும் ஆங்கிலத்திற்கு இடையில் மாற்றும்</string>
     <string name="toast_action_open_complaints">சேகரிப்பாளர் &amp; பிரதிநிதியுடனான புகார் உரையாடலைத் திறக்கும்</string>
-    <string name="toast_action_open_admin">MyKuppai Admin செயலியைத் திறக்கும்</string>
-    <string name="toast_action_open_citizen">குடிமகன் MyKuppai செயலிக்குத் திரும்பும்</string>
+    <string name="toast_action_open_admin">NammaKuppai Admin செயலியைத் திறக்கும்</string>
+    <string name="toast_action_open_citizen">குடிமகன் NammaKuppai செயலிக்குத் திரும்பும்</string>
     <string name="toast_action_zone_profile">பகுதி, தெரு முகவரி &amp; கணக்கு அமைப்புகளைத் திறக்கும்</string>
     <string name="toast_action_book_pickup">குப்பை சேகரிப்பு பதிவு படிவத்தைத் திறக்கும்</string>
     <string name="toast_action_report_dumping">குப்பை கொட்டப்பட்ட புகார் பக்கத்தைத் திறக்கும்</string>
@@ -624,7 +625,7 @@
 
     <!-- Gemini AI Waste Helper -->
     <string name="ai_fab_label">AI உதவி</string>
-    <string name="ai_helper_title">MyKuppai AI வழிகாட்டி</string>
+    <string name="ai_helper_title">NammaKuppai AI வழிகாட்டி</string>
     <string name="ai_helper_subtitle">படம் எடுத்து தொட்டி பாருங்கள் அல்லது தமிழில் கேளுங்கள்</string>
     <string name="ai_tab_photo">படம் சோதனை</string>
     <string name="ai_tab_qa">கேள்வி கேள்</string>
@@ -940,7 +941,7 @@
     <string name="cleanliness_share_btn">வாட்ஸ்அப்பில் பகிர்</string>
     <string name="cleanliness_recent_activity">சமீபத்திய புகார்கள்</string>
     <string name="cleanliness_empty_activity">இந்த மாதம் இன்னும் புகார்கள் இல்லை. அருமையான வார்டு!</string>
-    <string name="cleanliness_share_text">MyKuppai மாதாந்திர தூய்மை அறிக்கை\nவார்டு: %1$s (%2$s)\nமொத்த புகார்கள்: %3$d\nதூய்மையானவை: %4$d\nதீர்க்கப்பட்ட வண்டி புகார்கள்: %5$d\nதூய்மை மதிப்பெண்: %6$d%%</string>
+    <string name="cleanliness_share_text">NammaKuppai மாதாந்திர தூய்மை அறிக்கை\nவார்டு: %1$s (%2$s)\nமொத்த புகார்கள்: %3$d\nதூய்மையானவை: %4$d\nதீர்க்கப்பட்ட வண்டி புகார்கள்: %5$d\nதூய்மை மதிப்பெண்: %6$d%%</string>
     <string name="help_lp_share_report">இந்த மாத வார்டு தூய்மை அறிக்கையை வாட்ஸ்அப்பில் பகிரவும்</string>
 
     <!-- கூடுதல் நகர்ப்புற சேவைகள் -->
@@ -1627,4 +1628,237 @@
     <string name="attendance_checkin_label">வந்த நேரம்</string>
     <string name="attendance_note_hint">காரணம் / குறிப்பு (விருப்பம்)</string>
     <string name="attendance_saved_toast">வருகைப்பதிவு புதுப்பிக்கப்பட்டது.</string>
+
+    <string name="gc_title">பசுமைப் புள்ளிகள்</string>
+    <string name="gc_subtitle">குடிமக்கள் மற்றும் நிறுவனங்களுடன் வர்த்தகம்</string>
+    <string name="gc_drawer_label">பசுமைப் புள்ளி சந்தை</string>
+    <string name="gc_available_balance">கிடைக்கும் இருப்பு</string>
+    <string name="gc_conversion_hint">%1$d சூழல் புள்ளிகள் = 1 பசுமைப் புள்ளி • ஈட்டியவை: %2$d</string>
+    <string name="gc_co2_est_label">கார்பன் குறைப்பு</string>
+    <string name="gc_avg_rate_label">சராசரி விலை</string>
+    <string name="gc_no_trades_yet_short">வர்த்தகம் இல்லை</string>
+    <string name="gc_list_for_sale">விற்பனைக்கு வை</string>
+    <string name="gc_locked_badge">%1$d பட்டியலில்</string>
+    <string name="gc_tab_exchange">சந்தை (%1$d)</string>
+    <string name="gc_tab_trades">வர்த்தகம் (%1$d)</string>
+    <string name="gc_tab_buyers">நிறுவனங்கள் (%1$d)</string>
+    <string name="gc_filter_all">அனைத்தும்</string>
+    <string name="gc_filter_sell">விற்பனை</string>
+    <string name="gc_filter_buy">கொள்முதல்</string>
+    <string name="gc_filter_mine">என் பட்டியல்</string>
+    <string name="gc_badge_sell_offer">விற்பனை சலுகை</string>
+    <string name="gc_badge_buy_order">கொள்முதல் ஆணை</string>
+    <string name="gc_listing_meta">₹%1$s / புள்ளி • மொத்தம் ₹%2$s • %3$s</string>
+    <string name="gc_buy_now">வாங்கு</string>
+    <string name="gc_sell_now">விற்பனை செய்</string>
+    <string name="gc_insufficient_credits">குறைவான இருப்பு</string>
+    <string name="gc_confirm_buy_title">பசுமைப் புள்ளிகளை வாங்கவா?</string>
+    <string name="gc_confirm_sell_title">பசுமைப் புள்ளிகளை விற்கவா?</string>
+    <string name="gc_confirm_buy_body">%3$s இடமிருந்து %1$d புள்ளிகளை ₹%2$s க்கு வாங்கவா?</string>
+    <string name="gc_confirm_sell_body">%3$s நிறுவனத்திற்கு %1$d புள்ளிகளை ₹%2$s க்கு விற்கவா?</string>
+    <string name="gc_empty_listings_title">பட்டியல்கள் ஏதுமில்லை</string>
+    <string name="gc_empty_listings_desc">உங்கள் பசுமைப் புள்ளிகளை விற்பனைக்கு வைக்கலாம் அல்லது நிறுவனங்களின் ஆணைகளுக்காக காத்திருக்கலாம்.</string>
+    <string name="gc_empty_trades_title">வர்த்தகப் பதிவுகள் இல்லை</string>
+    <string name="gc_empty_trades_desc">நீங்கள் செய்யும் அனைத்து பசுமைப் புள்ளி வர்த்தகங்களும் இங்கே தோன்றும்.</string>
+    <string name="gc_empty_buyers_title">நிறுவனங்கள் பதிவு செய்யப்படவில்லை</string>
+    <string name="gc_empty_buyers_desc">நிர்வாகச் செயலியில் பெரிய நிறுவனங்களைச் சேர்க்கலாம்.</string>
+    <string name="gc_trade_bought_from">%1$s இடமிருந்து வாங்கியது</string>
+    <string name="gc_trade_sold_to">%1$s க்கு விற்றது</string>
+    <string name="gc_kind_corporate">நிறுவன ஈடுசெய்யல்</string>
+    <string name="gc_kind_p2p">நேரடி வர்த்தகம்</string>
+    <string name="gc_biz_offset_progress">பசுமைப் புள்ளி இலக்கு</string>
+    <string name="gc_biz_held_only">இருப்பு: %1$d புள்ளிகள்</string>
+    <string name="gc_sell_available_hint">அதிகபட்சம் %1$d புள்ளிகள் வரை விற்பனைக்கு வைக்கலாம்.</string>
+    <string name="gc_credits_amount_label">புள்ளிகள் எண்ணிக்கை</string>
+    <string name="gc_price_per_credit_label">ஒரு புள்ளி விலை (₹)</string>
+    <string name="gc_note_label">குறிப்பு (விருப்பம்)</string>
+    <string name="gc_total_value_label">மொத்த மதிப்பு: ₹%1$s</string>
+    <string name="gc_publish_listing">பட்டியலை வெளியிடு</string>
+    <string name="gc_toast_listing_created">விற்பனைப் பட்டியல் வெளியிடப்பட்டது.</string>
+    <string name="gc_toast_trade_done">வர்த்தகம் வெற்றிகரமாக முடிந்தது.</string>
+    <string name="gc_toast_cancelled">பட்டியல் ரத்து செய்யப்பட்டது.</string>
+
+    <string name="admin_tab_businesses">நிறுவனங்கள்</string>
+    <string name="biz_tab_registry">பதிவேடு (%1$d)</string>
+    <string name="biz_tab_market">சந்தை (%1$d)</string>
+    <string name="biz_kpi_total">நிறுவனங்கள்</string>
+    <string name="biz_kpi_bulk">பெரிய கழிவு உற்பத்தி</string>
+    <string name="biz_kpi_daily_waste">தினசரி கழிவு</string>
+    <string name="biz_kpi_credits_held">நிறுவன இருப்பு</string>
+    <string name="biz_search_hint">நிறுவனம் அல்லது பதிவு எண் தேடு</string>
+    <string name="biz_add_short">சேர்</string>
+    <string name="biz_add_title">பெரிய நிறுவனம் சேர்</string>
+    <string name="biz_edit_title">நிறுவனம் திருத்து</string>
+    <string name="biz_delete_title">நிறுவனத்தை நீக்கவா?</string>
+    <string name="biz_delete_body">%1$s நிறுவனத்தை பதிவேட்டிலிருந்து நீக்கவா?</string>
+    <string name="biz_empty_title">நிறுவனங்கள் ஏதுமில்லை</string>
+    <string name="biz_empty_desc">மருத்துவமனைகள், விடுதிகள், வணிக வளாகங்கள், தொழிற்சாலைகள் ஆகியவற்றைச் சேர்க்கவும்.</string>
+    <string name="biz_bwg_badge">பெரிய கழிவு • விதி 2026</string>
+    <string name="biz_waste_summary">கழிவு: %1$s கிலோ/நாள் • பரப்பு: %2$s ச.மீ</string>
+    <string name="biz_post_buy_order">கொள்முதல் ஆணை இடு</string>
+    <string name="biz_buy_for_biz">வாங்கு</string>
+    <string name="biz_market_traded_gc">மொத்த வர்த்தகம்</string>
+    <string name="biz_market_volume_inr">வர்த்தக மதிப்பு</string>
+    <string name="biz_pending_settlement_hdr">நிலுவை நிறுவன தீர்வுகள் (%1$d)</string>
+    <string name="biz_citizen_sell_offers_hdr">குடிமக்கள் விற்பனை சலுகைகள் (%1$d)</string>
+    <string name="biz_open_buy_orders_hdr">திறந்த கொள்முதல் ஆணைகள் (%1$d)</string>
+    <string name="biz_all_trades_hdr">வர்த்தக பதிவேடு (%1$d)</string>
+    <string name="biz_no_open_offers">திறந்த விற்பனை சலுகைகள் இல்லை.</string>
+    <string name="biz_settle_credit">தீர்த்து வரவு வை</string>
+    <string name="biz_retire_offset">நிறைவு செய்</string>
+    <string name="biz_choose_buyer_title">நிறுவனத்தைத் தேர்ந்தெடு</string>
+    <string name="biz_field_name">நிறுவனத்தின் பெயர்</string>
+    <string name="biz_field_sector">துறை</string>
+    <string name="biz_field_reg_code">பதிவு எண்</string>
+    <string name="biz_field_contact">தொடர்பு நபர்</string>
+    <string name="biz_field_phone">தொலைபேசி எண்</string>
+    <string name="biz_field_email">மின்னஞ்சல்</string>
+    <string name="biz_field_zone">மண்டலம்</string>
+    <string name="biz_field_address">முகவரி</string>
+    <string name="biz_field_waste_kg">தினசரி கழிவு (கிலோ)</string>
+    <string name="biz_field_area_sqm">தளப் பரப்பு (ச.மீ)</string>
+    <string name="biz_field_compliance">இணக்க நிலை</string>
+    <string name="biz_field_credit_target">பசுமைப் புள்ளி இலக்கு</string>
+    <string name="biz_sector_it_park">தகவல் தொழில்நுட்ப பூங்கா</string>
+    <string name="biz_sector_hospital">மருத்துவமனை</string>
+    <string name="biz_sector_hotel">உணவகம் மற்றும் விடுதி</string>
+    <string name="biz_sector_mall">வணிக வளாகம்</string>
+    <string name="biz_sector_apartment">அடுக்குமாடி குடியிருப்பு</string>
+    <string name="biz_sector_manufacturing">தொழிற்சாலை</string>
+    <string name="biz_sector_university">கல்வி வளாகம்</string>
+    <string name="biz_sector_other">மற்றவை</string>
+    <string name="biz_status_compliant">இணக்கமானது</string>
+    <string name="biz_status_review">ஆய்வில்</string>
+    <string name="biz_status_action">நடவடிக்கை தேவை</string>
+    <string name="biz_status_suspended">நிறுத்தப்பட்டது</string>
+    <string name="biz_saved_toast">நிறுவனம் சேமிக்கப்பட்டது.</string>
+    <string name="biz_settled_toast">வர்த்தகம் தீர்க்கப்பட்டு வரவு வைக்கப்பட்டது.</string>
+
+    <string name="role_entry_title">நம்ம குப்பைக்கு வரவேற்கிறோம்</string>
+    <string name="role_entry_subtitle">இன்று நீங்கள் எந்தப் பங்கில் பயன்படுத்த விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="role_citizen_title">குடிமகன் / குடியிருப்பாளர்</string>
+    <string name="role_citizen_subtitle">அட்டவணை, புகார்கள், மறுசுழற்சி விக்கி, அரசுத் திட்டங்கள் &amp; அருகிலுள்ள மறுசுழற்சி மையங்கள்</string>
+    <string name="role_citizen_badge">பொது</string>
+    <string name="role_worker_title">தூய்மைப் பணியாளர்</string>
+    <string name="role_worker_subtitle">இன்றைய வழித்தடம், பணிகள், தொட்டி நிலை &amp; குரல் பட்டன்</string>
+    <string name="role_worker_badge">பணியாளர்</string>
+    <string name="role_admin_title">மேற்பார்வையாளர் / நிர்வாகி</string>
+    <string name="role_admin_subtitle">பணியாளர் மேலாண்மை, பணி ஒதுக்கீடு &amp; தினசரி முன்னேற்றம்</string>
+    <string name="role_admin_badge">நிர்வாகம்</string>
+    <string name="role_no_signin_note">நேரடி அணுகல் இயக்கப்பட்டுள்ளது — Google உள்நுழைவு இப்போது கட்டாயமில்லை.</string>
+    <string name="action_switch_role">பங்கு மாற்று</string>
+    <string name="action_show_less">சுருக்கவும்</string>
+    <string name="action_call_now">அழைக்க</string>
+
+    <string name="worker_login_dialog_title">தூய்மைப் பணியாளர் உள்நுழைவு</string>
+    <string name="worker_login_dialog_desc">மேற்பார்வையாளர் வழங்கிய பணியாளர் எண் மற்றும் PIN ஐ உள்ளிடவும்.</string>
+    <string name="worker_id_label">பணியாளர் எண்</string>
+    <string name="worker_pin_label">PIN</string>
+    <string name="worker_demo_hint">மாதிரி: NK-101 • PIN: 1234</string>
+    <string name="worker_login_enter">உள்ளே செல்லவும்</string>
+    <string name="worker_quick_demo_btn">விரைவு முன்னோட்டம்</string>
+    <string name="worker_empty_profile">பணியாளர் சுயவிவரம் இல்லை.</string>
+    <string name="worker_status_on_duty">பணியில் உள்ளார்</string>
+    <string name="worker_status_off_duty">பணியில் இல்லை</string>
+    <string name="worker_stat_pickups">சேகரிப்பு</string>
+    <string name="worker_stat_cleared">முடிந்தவை</string>
+    <string name="worker_stat_stars">பாராட்டு</string>
+    <string name="worker_ptt_title">குரல் செய்தி அனுப்புக</string>
+    <string name="worker_ptt_subtitle">மேற்பார்வையாளருக்கு உடனடி குரல் தகவல்</string>
+    <string name="worker_route_heading">இன்றைய வழித்தடம்</string>
+    <string name="worker_start_route">பயணத்தைத் தொடங்கு</string>
+    <string name="worker_complete_route">வழித்தடம் முடிந்தது</string>
+    <string name="worker_route_done">முடிக்கப்பட்டது ✓</string>
+    <string name="worker_reports_heading">ஒதுக்கப்பட்ட புகார்கள்</string>
+    <string name="worker_mark_cleared_photo">சுத்தப்படுத்தப்பட்டது (+ புகைப்படம்)</string>
+    <string name="worker_bins_heading">அருகிலுள்ள குப்பைத் தொட்டிகள்</string>
+    <string name="worker_bin_emptied">காலியானது ✓</string>
+    <string name="worker_bin_flagged">சேதம் / நிரம்பியது</string>
+    <string name="worker_scrap_heading">உலர் கழிவு / பழைய பொருள் அழைப்பு</string>
+    <string name="worker_after_photo_title">சுத்தம் செய்த பின் புகைப்படம்</string>
+    <string name="worker_after_photo_desc">%1$s சுத்தமானதைக் காட்டும் புகைப்படத்தை இணைக்கவும்.</string>
+    <string name="worker_upload_photo_btn">புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="worker_confirm_clear">உறுதி செய்</string>
+
+    <string name="admin_manage_workers_title">பணியாளர் மேலாண்மை</string>
+    <string name="admin_add_worker_btn">பணியாளர் சேர்</string>
+    <string name="admin_progress_pending">நிலுவை</string>
+    <string name="admin_progress_in_progress">நடைபெறுகிறது</string>
+    <string name="admin_progress_cleared">முடிந்தது</string>
+    <string name="admin_assign_tasks_heading">புகார்கள் மற்றும் தொட்டி எச்சரிக்கைகள் ஒதுக்கீடு</string>
+    <string name="admin_assigned_worker_label">ஒதுக்கப்பட்ட பணியாளர்</string>
+    <string name="admin_clear_behalf_btn">பணியாளர் சார்பாக முடித்ததாகக் குறி</string>
+    <string name="admin_walkie_updates_heading">பணியாளர் குரல் செய்திகள்</string>
+
+    <string name="kuppai_vandi_worker_heading">உங்கள் வார்டு தூய்மைப் பணியாளர்</string>
+    <string name="kuppai_vandi_worker_stars">%1$d பாராட்டு நட்சத்திரங்கள்</string>
+    <string name="kuppai_vandi_praise_btn">நன்றி கூறு</string>
+    <string name="kuppai_vandi_praised_thanks">பாராட்டப்பட்டது ★</string>
+
+    <string name="schemes_title">அரசுத் திட்டங்கள் &amp; கழிவிலிருந்து செல்வம்</string>
+    <string name="schemes_subtitle">சுற்றுச்சூழல் அமைச்சகம் &amp; தேசியத் திட்டங்கள்</string>
+    <string name="schemes_search_hint">திட்டங்களைத் தேடவும்…</string>
+    <string name="schemes_benefits_label">முக்கியப் பயன்கள்</string>
+    <string name="schemes_eligibility_label">விண்ணப்பிக்கத் தகுதியானோர்</string>
+    <string name="schemes_apply_label">விண்ணப்பிக்கும் முறை</string>
+    <string name="schemes_open_portal">அதிகாரப்பூர்வ தளம்</string>
+    <string name="schemes_view_details">விவரம் பார்</string>
+
+    <string name="scand_title">ஸ்காண்டிநேவிய கழிவு மேலாண்மை</string>
+    <string name="scand_subtitle">ஸ்வீடன், நார்வே, டென்மார்க் &amp; பின்லாந்து காணொளிகள், கட்டுரைகள்</string>
+    <string name="scand_takeaway_label">தமிழகத்திற்கான பாடம்</string>
+    <string name="scand_watch_video">காணொளி பார்</string>
+    <string name="scand_read_more">முழுமையாகப் படிக்க</string>
+
+    <string name="recycling_wiki_title">மறுசுழற்சி விக்கி</string>
+    <string name="recycling_wiki_subtitle">நெகிழி குறியீடுகள் #1–#7, காகிதம், கண்ணாடி &amp; மின்-கழிவு</string>
+    <string name="recycling_wiki_search">தேடவும்…</string>
+
+    <string name="recyclers_title">அருகிலுள்ள மறுசுழற்சி மையங்கள்</string>
+    <string name="recyclers_subtitle">%1$s அருகில் கண்காணிப்பு</string>
+    <string name="recyclers_track_route">வழி &amp; வரைபடம்</string>
+
+    <string name="sidebar_section_superapp">சூப்பர் ஆப் மையங்கள்</string>
+    <string name="recyclers_directory_title">மறுசுழற்சி வல்லுநர்கள் பட்டியல்</string>
+    <string name="green_finance_title">பசுமை சான்றிதழ் &amp; பத்திரங்கள்</string>
+    <string name="eco_pollution_title">மாசுபாடு, மரங்கள் &amp; ஐ.நா இலக்குகள்</string>
+    <string name="waste_streams_title">விவசாயம், வீடு &amp; தொழிற்சாலை கழிவு</string>
+    <string name="carbon_title">கார்பன் தடம் கண்காணிப்பு</string>
+    <string name="media_ideas_title">செய்தி, கட்டுரை, யோசனை &amp; திட்டங்கள்</string>
+    <string name="consultants_saviours_title">ஆலோசகர்கள் &amp; உலகக் காப்பாளர்கள்</string>
+
+    <string name="protest_hub_title">சுற்றுச்சூழல் போராட்டம் &amp; மனு</string>
+    <string name="protest_hub_subtitle">போராட்டம் ஏற்பாடு, ஒரு கிளிக் ஆன்லைன் பிரச்சாரம் &amp; மனு கையெழுத்து</string>
+    <string name="protest_tab_organize">போராட்டங்கள்</string>
+    <string name="protest_tab_problems">உலகப் பிரச்சனைகள்</string>
+    <string name="protest_tab_petitions">மனுக்கள்</string>
+    <string name="protest_tab_campaigns">பிரச்சாரங்கள்</string>
+    <string name="protest_organize_btn">+ போராட்டம் ஏற்பாடு செய்</string>
+    <string name="protest_checklist_heading">போராட்டத்திற்கு தேவையானவை</string>
+    <string name="protest_online_heading">1-கிளிக் ஆன்லைன் போராட்டம்</string>
+    <string name="protest_launch_x">X (Twitter) இல் பதிவிடு</string>
+    <string name="protest_launch_fb">Facebook இல் பதிவிடு</string>
+    <string name="protest_launch_ig">Instagram நகல் &amp; திற</string>
+    <string name="protest_launch_all">அனைத்திலும் பதிவிடு</string>
+
+    <string name="household_bins_title">வீடு வீடாக 4-தொட்டி சோதனை</string>
+    <string name="household_bins_subtitle">ஒவ்வொரு வீட்டிலும் 4 வகை குப்பைத் தொட்டிகள் உள்ளதா என சரிபார்க்கவும்</string>
+    <string name="household_bins_one_tap_buy">1-பட்டனில் விடுபட்ட தொட்டிகளை வாங்குக</string>
+    <string name="household_bins_buy_kit">முழு 4-தொட்டி தொகுப்பு வாங்குக (₹499)</string>
+
+    <string name="drivers_gps_title">குப்பை வண்டி நேரலை வரைபடம்</string>
+    <string name="drivers_gps_subtitle">ஓட்டுநர் சேர்க்க &amp; செல்போன் GPS மூலம் நேரலை கண்காணிப்பு</string>
+    <string name="drivers_add_btn">+ ஓட்டுநர் சேர்க்க</string>
+    <string name="drivers_broadcast_gps">என் செல்போன் GPS ஐ பகிர்</string>
+    <string name="drivers_stop_gps">GPS பகிர்வை நிறுத்து</string>
+
+    <string name="in_app_email_title">ஆப்-உள்ளே மின்னஞ்சல்</string>
+    <string name="in_app_email_subtitle">அதிகாரிகள் &amp; அமைப்புகளுக்கு ஆப்பிற்குள்ளேயே மின்னஞ்சல் அனுப்புக</string>
+
+    <string name="greta_hub_title">கிரெட்டா தன்பெர்க் &amp; காப்பாளர்கள்</string>
+    <string name="greta_hub_subtitle">காலநிலை இயக்கங்கள் &amp; அனைத்து காப்பாளர்களையும் auto-follow செய்க</string>
+    <string name="saviours_autofollow_label">அனைத்து சுற்றுச்சூழல் காப்பாளர்களையும் பின்தொடர்க (FB / IG / X)</string>
+
+    <string name="energy_appliances_title">மின்சாரம் சேமிப்பு சாதனங்கள்</string>
+    <string name="energy_appliances_subtitle">5-நட்சத்திர BLDC &amp; சூரிய சக்தி சாதனங்கள் — ஆப்பிற்குள்ளேயே வாங்குக</string>
 </resources>

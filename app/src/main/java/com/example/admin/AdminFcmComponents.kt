@@ -389,7 +389,7 @@ fun AdminFcmStatusSheet(
                         FilledTonalButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                clipboard?.setPrimaryClip(ClipData.newPlainText("MyKuppai FCM Token", fcmToken))
+                                clipboard?.setPrimaryClip(ClipData.newPlainText("NammaKuppai FCM Token", fcmToken))
                                 onTokenCopied()
                             },
                             contentPadding = SmallButtonDefaults.ContentPadding,

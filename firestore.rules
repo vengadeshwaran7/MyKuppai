@@ -1507,6 +1507,133 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(recordId);
     }
 
+    match /bigBusinesses/{businessId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(businessId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 &&
+                       incoming().name.size() <= 120 &&
+                       incoming().sector in ['IT_PARK', 'HOSPITAL', 'HOTEL', 'MALL_RETAIL', 'APARTMENT_COMPLEX', 'MANUFACTURING', 'UNIVERSITY', 'OTHER'] &&
+                       incoming().registrationCode is string &&
+                       incoming().registrationCode.size() <= 64 &&
+                       incoming().contactPerson is string &&
+                       incoming().contactPerson.size() <= 80 &&
+                       incoming().phone is string &&
+                       incoming().phone.size() <= 24 &&
+                       incoming().email is string &&
+                       incoming().email.size() <= 120 &&
+                       incoming().zoneId is string &&
+                       isValidZone(incoming().zoneId) &&
+                       incoming().address is string &&
+                       incoming().address.size() <= 200 &&
+                       incoming().dailyWasteKg is number &&
+                       incoming().dailyWasteKg >= 0 &&
+                       incoming().floorAreaSqm is number &&
+                       incoming().floorAreaSqm >= 0 &&
+                       incoming().complianceStatus in ['COMPLIANT', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'SUSPENDED'] &&
+                       incoming().greenCreditsHeld is int &&
+                       incoming().greenCreditsHeld >= 0 &&
+                       incoming().creditsTarget is int &&
+                       incoming().creditsTarget >= 0 &&
+                       incoming().notes is string &&
+                       incoming().notes.size() <= 400 &&
+                       incoming().active is bool &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+                       isValidId(businessId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 &&
+                       incoming().name.size() <= 120 &&
+                       incoming().greenCreditsHeld is int &&
+                       incoming().greenCreditsHeld >= 0 &&
+                       incoming().creditsTarget is int &&
+                       incoming().creditsTarget >= 0 &&
+                       incoming().complianceStatus in ['COMPLIANT', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'SUSPENDED'] &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(businessId);
+    }
+
+    match /greenCreditListings/{listingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       incoming().sellerId == request.auth.uid &&
+                       incoming().sellerName is string &&
+                       incoming().sellerName.size() >= 1 &&
+                       incoming().sellerName.size() <= 80 &&
+                       incoming().listingType in ['SELL', 'BUY'] &&
+                       (isAdmin() || (incoming().listingType == 'SELL' && incoming().sellerIsBusiness == false)) &&
+                       incoming().creditsAmount is int &&
+                       incoming().creditsAmount >= 1 &&
+                       incoming().creditsAmount <= 100000 &&
+                       incoming().pricePerCreditInr is number &&
+                       incoming().pricePerCreditInr >= 0 &&
+                       incoming().pricePerCreditInr <= 10000 &&
+                       incoming().totalPriceInr is number &&
+                       incoming().totalPriceInr >= 0 &&
+                       incoming().status == 'OPEN' &&
+                       incoming().zoneId is string &&
+                       isValidZone(incoming().zoneId) &&
+                       incoming().note is string &&
+                       incoming().note.size() <= 240 &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       (
+                         isAdmin() ||
+                         (
+                           existing().sellerId == request.auth.uid &&
+                           existing().status == 'OPEN' &&
+                           incoming().status == 'CANCELLED' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status == 'OPEN' &&
+                           incoming().status == 'FILLED' &&
+                           incoming().buyerId == request.auth.uid &&
+                           incoming().sellerId == existing().sellerId &&
+                           incoming().creditsAmount == existing().creditsAmount &&
+                           incoming().pricePerCreditInr == existing().pricePerCreditInr &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'buyerId', 'buyerName', 'buyerBusinessId', 'buyerBusinessName', 'updatedAt'])
+                         )
+                       ) &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(listingId) && existing().sellerId == request.auth.uid && existing().status == 'OPEN');
+    }
+
+    match /greenCreditTrades/{tradeId} {
+      allow get: if isSignedIn() && isValidId(tradeId) && (isAdmin() || existing().sellerId == request.auth.uid || existing().buyerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.sellerId == request.auth.uid || resource.data.buyerId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidId(tradeId) &&
+                       (isAdmin() || incoming().buyerId == request.auth.uid || incoming().sellerId == request.auth.uid) &&
+                       incoming().creditsAmount is int &&
+                       incoming().creditsAmount >= 1 &&
+                       incoming().creditsAmount <= 100000 &&
+                       incoming().pricePerCreditInr is number &&
+                       incoming().pricePerCreditInr >= 0 &&
+                       incoming().totalPriceInr is number &&
+                       incoming().totalPriceInr >= 0 &&
+                       incoming().tradeKind in ['P2P', 'CORPORATE_OFFSET'] &&
+                       incoming().status in ['COMPLETED', 'PENDING_SETTLEMENT', 'RETIRED'] &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isAdmin() && isValidId(tradeId);
+      allow delete: if isAdmin() && isValidId(tradeId);
+    }
+
     match /{path=**}/wasteLogs/{logId} {
       allow get, list: if isAdmin();
     }

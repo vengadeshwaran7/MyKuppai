@@ -104,7 +104,7 @@ object OverpassPlacesService {
                 .build()
             val request = Request.Builder()
                 .url(endpoint)
-                .header("User-Agent", "MyKuppaiAndroid/1.0 (civic waste & recycling app)")
+                .header("User-Agent", "NammaKuppaiAndroid/1.0 (civic waste & recycling app)")
                 .post(formBody)
                 .build()
             client.newCall(request).execute().use { response ->

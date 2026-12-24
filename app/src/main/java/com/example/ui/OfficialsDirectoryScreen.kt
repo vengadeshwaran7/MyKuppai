@@ -32,15 +32,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,6 +54,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +68,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,12 +83,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.local.OfficialMailLogItem
+import com.example.data.local.SuperAppExtendedStore
 import com.example.model.OfficialContact
 import com.example.model.OfficialLevel
 import com.example.model.TamilNaduOfficialsSeed
 import com.example.ui.i18n.LocalAppResources
 import com.example.ui.i18n.lStr
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,11 +120,17 @@ fun OfficialsDirectoryScreen(
 ) {
     BackHandler { onBack() }
 
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { SuperAppExtendedStore.ensureLoaded(context) }
+    val extState by SuperAppExtendedStore.state.collectAsStateWithLifecycle()
+
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedDistrict by rememberSaveable { mutableStateOf("ALL") }
     var selectedLevel by rememberSaveable { mutableStateOf<String?>(null) }
     var showDistrictMenu by remember { mutableStateOf(false) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var mailTarget by remember { mutableStateOf<OfficialContact?>(null) }
+    var showSentMailsDialog by rememberSaveable { mutableStateOf(false) }
 
     val communityContacts = (communityOfficialsState as? UiState.Success)?.data.orEmpty()
     val mergedContacts = remember(communityContacts) {
@@ -163,6 +182,25 @@ fun OfficialsDirectoryScreen(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = { showSentMailsDialog = true },
+                        modifier = Modifier.testTag("officials_sent_mail_btn")
+                    ) {
+                        BadgedBox(
+                            badge = {
+                                if (extState.sentMails.isNotEmpty()) {
+                                    Badge { Text("${extState.sentMails.size}") }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = "Sent Official Mails"
+                            )
+                        }
+                    }
                 }
             )
         },
@@ -276,6 +314,7 @@ fun OfficialsDirectoryScreen(
                     OfficialContactCard(
                         contact = contact,
                         canDelete = !contact.isBuiltIn && (isAdmin || contact.submittedBy == currentUserId),
+                        onComposeMail = { mailTarget = contact },
                         onDelete = { onDeleteOfficial(contact.id) }
                     )
                 }
@@ -307,6 +346,33 @@ fun OfficialsDirectoryScreen(
             }
         )
     }
+
+    mailTarget?.let { target ->
+        InAppOfficialMailDialog(
+            contact = target,
+            senderName = submittedByName,
+            onDismiss = { mailTarget = null },
+            onSend = { subject, body ->
+                SuperAppExtendedStore.logOfficialMail(
+                    context = context,
+                    recipientName = target.officerName.ifBlank { target.designation },
+                    email = target.email,
+                    designation = "${target.designation} (${target.district})",
+                    subject = subject,
+                    body = body
+                )
+                Toast.makeText(context, "Mail saved & dispatched to ${target.designation}", Toast.LENGTH_SHORT).show()
+                mailTarget = null
+            }
+        )
+    }
+
+    if (showSentMailsDialog) {
+        SentOfficialMailsDialog(
+            mails = extState.sentMails,
+            onDismiss = { showSentMailsDialog = false }
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -314,9 +380,11 @@ fun OfficialsDirectoryScreen(
 private fun OfficialContactCard(
     contact: OfficialContact,
     canDelete: Boolean,
+    onComposeMail: () -> Unit,
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
+    val openInAppBrowser = LocalInAppBrowser.current
     val appRes = LocalAppResources.current
     val level = OfficialLevel.fromRaw(contact.level)
     val levelColor = when (level) {
@@ -475,29 +543,21 @@ private fun OfficialContactCard(
                 }
                 if (contact.email.isNotBlank()) {
                     OutlinedButton(
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email}"))
-                                )
-                            }
-                        },
+                        onClick = onComposeMail,
                         contentPadding = SmallButtonDefaults.CompactPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonDefaults.MinHeight)
+                        modifier = Modifier
+                            .heightIn(min = SmallButtonDefaults.MinHeight)
+                            .testTag("official_mail_btn_${contact.id}")
                     ) {
                         Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(lStr(R.string.official_email_btn), maxLines = 1)
+                        Text("In-App Mail", maxLines = 1)
                     }
                 }
                 if (contact.portalUrl.isNotBlank()) {
                     OutlinedButton(
                         onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(contact.portalUrl))
-                                )
-                            }
+                            openInAppBrowser(contact.portalUrl, contact.designation)
                         },
                         contentPadding = SmallButtonDefaults.CompactPadding,
                         modifier = Modifier.heightIn(min = SmallButtonDefaults.MinHeight)
@@ -690,4 +750,192 @@ private fun AddOfficialContactSheet(
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InAppOfficialMailDialog(
+    contact: OfficialContact,
+    senderName: String,
+    onDismiss: () -> Unit,
+    onSend: (subject: String, body: String) -> Unit
+) {
+    val context = LocalContext.current
+    var subject by remember { mutableStateOf("Civic Waste & Environment Request — ${contact.district}") }
+    var body by remember {
+        mutableStateOf(
+            "Respected ${contact.officerName.ifBlank { contact.designation }},\n\n" +
+                "I am writing as a resident of ${contact.district} regarding civic sanitation/environmental action.\n\n" +
+                "Location / Details: \n\nRegards,\n$senderName"
+        )
+    }
+
+    val templates = remember(contact.district) {
+        listOf(
+            "Dumping" to "Urgent: Roadside Waste Dumping in ${contact.district}",
+            "Pollution" to "Pollution Alert: Open Burning / Air & Water Quality in ${contact.district}",
+            "Overflow Bin" to "Request to Clear Overflowing Public Dustbin",
+            "Tree Drive" to "Proposal for Community Tree Planting Drive"
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text("Mail Official In-App", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Text(
+                            text = "To: ${contact.designation}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = contact.email,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Text("Quick Templates", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    templates.forEach { (label, subj) ->
+                        FilterChip(
+                            selected = subject == subj,
+                            onClick = { subject = subj },
+                            label = { Text(label, maxLines = 1) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = subject,
+                    onValueChange = { subject = it },
+                    label = { Text("Subject") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("official_mail_subject_input")
+                )
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = { body = it },
+                    label = { Text("Message") },
+                    minLines = 5,
+                    maxLines = 9,
+                    modifier = Modifier.fillMaxWidth().testTag("official_mail_body_input")
+                )
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email}")).apply {
+                                putExtra(Intent.EXTRA_SUBJECT, subject)
+                                putExtra(Intent.EXTRA_TEXT, body)
+                            }
+                            context.startActivity(intent)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Also Open in Email App")
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSend(subject, body) },
+                enabled = subject.isNotBlank() && body.isNotBlank(),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("official_mail_send_confirm")
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Send In-App")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(lStr(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun SentOfficialMailsDialog(
+    mails: List<OfficialMailLogItem>,
+    onDismiss: () -> Unit
+) {
+    val dateFmt = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text("Sent Official Mails (${mails.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        },
+        text = {
+            if (mails.isEmpty()) {
+                Text(
+                    "No official mails sent yet. Tap \"In-App Mail\" on any postholder to compose and track your correspondence.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 380.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    mails.forEach { mail ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(mail.subject, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "To: ${mail.designation} • ${mail.recipientEmail}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    dateFmt.format(Date(mail.createdAtMillis)),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                Text(
+                                    mail.body,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Close")
+            }
+        }
+    )
 }

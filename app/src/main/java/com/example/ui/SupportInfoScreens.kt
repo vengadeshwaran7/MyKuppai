@@ -264,7 +264,7 @@ fun DonateScreen(
 
             item("upi_action") {
                 if (hasUpi) {
-                    val payee = settings.donationPayeeName.ifBlank { "MyKuppai Green Initiatives" }
+                    val payee = settings.donationPayeeName.ifBlank { "NammaKuppai Green Initiatives" }
                     val defaultNote = appRes.getString(R.string.donate_default_upi_note)
                     val noAppMsg = appRes.getString(R.string.upi_no_app_installed)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

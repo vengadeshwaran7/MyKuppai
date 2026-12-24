@@ -137,7 +137,7 @@ class OfflineSyncQueue(context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "mykuppai_offline_queue"
+        private const val PREFS_NAME = "nammakuppai_offline_queue"
         private const val KEY_QUEUE_JSON = "pending_items_v1"
     }
 }

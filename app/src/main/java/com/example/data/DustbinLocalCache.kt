@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object DustbinLocalCache {
-    private const val PREFS_NAME = "mykuppai_dustbins_cache"
+    private const val PREFS_NAME = "nammakuppai_dustbins_cache"
     private const val KEY_BINS_JSON = "cached_public_dustbins_v1"
 
     fun saveAll(context: Context, bins: List<PublicDustbin>) {

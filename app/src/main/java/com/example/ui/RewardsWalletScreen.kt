@@ -1204,12 +1204,12 @@ private suspend fun saveCertificateToGallery(
 ): Boolean = withContext(Dispatchers.IO) {
     runCatching {
         val bitmap = renderCertificateBitmap(title, subtitle, awardedTo, citizenName, body, dateLabel, footer)
-        val fileName = "MyKuppai_Swachh_Certificate_${System.currentTimeMillis()}.png"
+        val fileName = "NammaKuppai_Swachh_Certificate_${System.currentTimeMillis()}.png"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MyKuppai")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/NammaKuppai")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
             val resolver = context.contentResolver

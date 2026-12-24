@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.tanh
 
 /**
- * Generates and plays MyKuppai's signature "mass-appeal" sonobranding logo jingle:
+ * Generates and plays NammaKuppai's signature "mass-appeal" sonobranding logo jingle:
  *  - Rising atmospheric shimmer swell (0.00s - 0.40s)
  *  - Cinematic sub-bass impact drop synced to the logo shockwave (0.38s)
  *  - Warm Cmaj9 harmonic pad bloom (0.40s - 2.35s)
@@ -37,7 +37,7 @@ object BrandSonoPlayer {
     }
 
     /**
-     * Pure deterministic PCM synthesizer for the 2.45-second MyKuppai brand jingle.
+     * Pure deterministic PCM synthesizer for the 2.45-second NammaKuppai brand jingle.
      */
     fun generateJinglePcm(
         sampleRate: Int = SAMPLE_RATE,
@@ -186,7 +186,7 @@ object BrandSonoPlayer {
                 }
                 onComplete()
             }
-        }, "MyKuppaiSonoThread").apply {
+        }, "NammaKuppaiSonoThread").apply {
             isDaemon = true
             start()
         }

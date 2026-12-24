@@ -25,8 +25,8 @@ import com.example.model.ComplaintThread
 import com.example.model.WardBroadcast
 
 object ComplaintNotificationHelper {
-    private const val TAG = "MyKuppaiNotif"
-    private const val PREFS_ALERTS = "mykuppai_notified_alerts"
+    private const val TAG = "NammaKuppaiNotif"
+    private const val PREFS_ALERTS = "nammakuppai_notified_alerts"
     private const val KEY_WARD_ALERT_IDS = "ward_alert_ids"
     private val VIBRATION_PATTERN = longArrayOf(0L, 280L, 140L, 280L)
 
@@ -37,10 +37,10 @@ object ComplaintNotificationHelper {
     const val EXTRA_OPEN_ADMIN_CHATS = "extra_open_admin_chats"
     const val EXTRA_CHAT_THREAD_ID = "extra_chat_thread_id"
 
-    const val CHANNEL_CITIZEN_MESSAGES = "mykuppai_citizen_messages_v2"
-    const val CHANNEL_ADMIN_COMPLAINTS = "mykuppai_admin_complaints_v2"
-    const val CHANNEL_WARD_ALERTS = "mykuppai_ward_alerts_v2"
-    const val CHANNEL_CHAT_MESSAGES = "mykuppai_chat_messages_v3"
+    const val CHANNEL_CITIZEN_MESSAGES = "nammakuppai_citizen_messages_v2"
+    const val CHANNEL_ADMIN_COMPLAINTS = "nammakuppai_admin_complaints_v2"
+    const val CHANNEL_WARD_ALERTS = "nammakuppai_ward_alerts_v2"
+    const val CHANNEL_CHAT_MESSAGES = "nammakuppai_chat_messages_v3"
 
     private fun notificationSoundUri(): Uri =
         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)

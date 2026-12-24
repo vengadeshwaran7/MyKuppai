@@ -47,7 +47,7 @@ import com.example.ui.theme.StreamEwasteColor
 import com.example.ui.theme.StreamRecyclingColor
 import kotlinx.coroutines.launch
 
-private const val TOUR_PREFS = "mykuppai_onboarding"
+private const val TOUR_PREFS = "nammakuppai_onboarding"
 private const val TOUR_DONE_KEY = "tour_completed_v1"
 
 object OnboardingTourStore {

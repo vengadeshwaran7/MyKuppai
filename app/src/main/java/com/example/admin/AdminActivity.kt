@@ -21,8 +21,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,31 +33,23 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Recycling
-import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,15 +58,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -93,9 +83,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -113,7 +101,31 @@ import com.example.R
 import com.example.ai.configureAppCheck
 import com.example.auth.onGoogleSignInClicked
 import com.example.auth.signOut
+import com.example.data.local.AppRole
+import com.example.data.local.LOCAL_CITIZEN_USER_ID
+import com.example.data.local.LocalCivicOpsStore
+import com.example.data.local.LocalSuperAppStore
+import com.example.model.AppPublicSettings
+import com.example.model.ChatBan
+import com.example.model.ChatMessage
+import com.example.model.ChatReport
+import com.example.model.ChatReportStatus
+import com.example.model.ChatThread
+import com.example.model.CivicStanding
+import com.example.model.CommunityPost
+import com.example.model.DispatchReport
+import com.example.model.DustbinStatus
 import com.example.model.NeighborhoodZone
+import com.example.model.OfficialContact
+import com.example.model.PublicDustbin
+import com.example.model.ReportSeverity
+import com.example.model.ReportStatus
+import com.example.model.RewardRedemption
+import com.example.model.RewardRedemptionStatus
+import com.example.model.ScrapVerificationRequest
+import com.example.model.ScrapVerificationStatus
+import com.example.model.WardBroadcast
+import com.example.model.WasteLog
 import com.example.ui.LongPressHelpHost
 import com.example.ui.SigningOutScreen
 import com.example.ui.SmallButtonDefaults
@@ -130,6 +142,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class AdminActivity : ComponentActivity() {
@@ -147,7 +160,7 @@ class AdminActivity : ComponentActivity() {
         enableEdgeToEdge()
         consumeIntent(intent)
         setContent {
-            MyKuppaiAdminTheme {
+            NammaKuppaiAdminTheme {
                 SupervisorRootNavigation(
                     launchHighlightReportId = launchHighlightReportId,
                     launchOpenChats = launchOpenChats,
@@ -274,24 +287,59 @@ private fun SupervisorRootNavigation(
                     SigningOutScreen(isAdmin = true)
                 } else {
                     val signedInUser = currentUser
+                    val navigateToRoleSwitcher: () -> Unit = {
+                        LocalSuperAppStore.setRole(context, null)
+                        context.startActivity(
+                            Intent(context, com.example.MainActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        )
+                    }
                     when {
                         signedInUser == null -> {
-                            SupervisorAuthScreen(
+                            SupervisorDashboardScaffold(
+                                user = null,
                                 languageBadge = currentLanguage.badge,
+                                launchHighlightReportId = launchHighlightReportId,
+                                launchOpenChats = launchOpenChats,
+                                launchChatThreadId = launchChatThreadId,
+                                launchCallRoomId = launchCallRoomId,
+                                launchCallAction = launchCallAction,
+                                onConsumeLaunchTarget = onConsumeLaunchTarget,
                                 onOpenLanguagePicker = { showLanguagePicker = true },
                                 onReplayBranding = { showBrandSplash = true },
-                                onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+                                onSwitchRole = navigateToRoleSwitcher,
+                                onSignOut = triggerSignOut
                             )
                         }
                         !isHeadAdminUser(signedInUser) -> {
                             SupervisorAccessDeniedScreen(
                                 email = signedInUser.email.orEmpty(),
                                 onSwitchCitizen = {
+                                    LocalSuperAppStore.setRole(context, AppRole.CITIZEN)
                                     context.startActivity(
                                         Intent(context, com.example.MainActivity::class.java)
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     )
                                 },
+                                onSwitchRole = navigateToRoleSwitcher,
+                                onSignInAnotherAccount = {
+                                    scope.launch {
+                                        signOut(
+                                            credentialManager = credentialManager,
+                                            scope = scope,
+                                            onSignOutComplete = {
+                                                onGoogleSignInClicked(
+                                                    context = context,
+                                                    credentialManager = credentialManager,
+                                                    onAuthSuccess = {},
+                                                    onAuthError = {},
+                                                    scope = scope
+                                                )
+                                            }
+                                        )
+                                    }
+                                },
+                                onContinueLocalMode = triggerSignOut,
                                 onSignOut = triggerSignOut
                             )
                         }
@@ -308,6 +356,7 @@ private fun SupervisorRootNavigation(
                                     onConsumeLaunchTarget = onConsumeLaunchTarget,
                                     onOpenLanguagePicker = { showLanguagePicker = true },
                                     onReplayBranding = { showBrandSplash = true },
+                                    onSwitchRole = navigateToRoleSwitcher,
                                     onSignOut = triggerSignOut
                                 )
                             }
@@ -330,242 +379,10 @@ private fun SupervisorRootNavigation(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SupervisorAuthScreen(
-    languageBadge: String,
-    onOpenLanguagePicker: () -> Unit,
-    onReplayBranding: () -> Unit,
-    onAuthSuccess: () -> Unit
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    FilledTonalButton(
-                        onClick = onOpenLanguagePicker,
-                        contentPadding = SmallButtonDefaults.ContentPadding,
-                        modifier = Modifier
-                            .heightIn(min = SmallButtonDefaults.MinHeight)
-                            .longPressHelp(lStr(R.string.help_lp_language))
-                    ) {
-                        Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(SmallButtonDefaults.IconSize))
-                        Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
-                        Text(
-                            text = languageBadge,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(104.dp)
-                        .clip(CircleShape)
-                        .border(
-                            width = 2.dp,
-                            brush = Brush.linearGradient(listOf(AdminNavyPrimary, AdminEmeraldOps)),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_admin_splash_logo_1797569116765),
-                        contentDescription = lStr(R.string.admin_brand_logo_cd),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                TextButton(
-                    onClick = onReplayBranding,
-                    contentPadding = SmallButtonDefaults.ContentPadding,
-                    modifier = Modifier
-                        .heightIn(min = SmallButtonDefaults.MinHeight)
-                        .testTag("admin_replay_brand_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = null,
-                        modifier = Modifier.size(SmallButtonDefaults.IconSize),
-                        tint = AdminEmeraldOps
-                    )
-                    Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
-                    Text(
-                        text = lStr(R.string.action_replay_branding),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = lStr(R.string.supervisor_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = lStr(R.string.admin_auth_headline),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = lStr(R.string.admin_auth_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        SupervisorFeatureRow(Icons.Rounded.ReportProblem, lStr(R.string.admin_pill_report_triage))
-                        SupervisorFeatureRow(Icons.Rounded.Campaign, lStr(R.string.admin_pill_ward_broadcast))
-                    }
-                }
-
-                if (errorMessage != null) {
-                    Text(
-                        text = errorMessage!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            isLoading = true
-                            errorMessage = null
-                            onGoogleSignInClicked(
-                                context = context,
-                                credentialManager = credentialManager,
-                                onAuthSuccess = {
-                                    isLoading = false
-                                    onAuthSuccess()
-                                },
-                                onAuthError = { msg ->
-                                    isLoading = false
-                                    errorMessage = msg
-                                },
-                                scope = scope,
-                                onAuthCancelled = { isLoading = false }
-                            )
-                        },
-                        enabled = !isLoading,
-                        contentPadding = SmallButtonDefaults.ContentPadding,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AdminNavyPrimary,
-                            contentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .heightIn(min = SmallButtonDefaults.MinHeight)
-                            .longPressHelp(lStr(R.string.toast_action_google_signin))
-                            .testTag("admin_google_sign_in_button")
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(SmallButtonDefaults.IconSize))
-                            Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
-                            Text(
-                                text = lStr(R.string.action_continue_google),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            context.startActivity(
-                                Intent(context, com.example.MainActivity::class.java)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        },
-                        contentPadding = SmallButtonDefaults.ContentPadding,
-                        modifier = Modifier
-                            .heightIn(min = SmallButtonDefaults.MinHeight)
-                            .longPressHelp(lStr(R.string.toast_action_open_citizen))
-                            .testTag("admin_switch_citizen_button")
-                    ) {
-                        Icon(Icons.Rounded.Recycling, contentDescription = null, modifier = Modifier.size(SmallButtonDefaults.IconSize))
-                        Spacer(modifier = Modifier.width(SmallButtonDefaults.IconSpacing))
-                        Text(
-                            text = lStr(R.string.action_switch_citizen_app),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SupervisorFeatureRow(icon: ImageVector, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = AdminEmeraldOps, modifier = Modifier.size(20.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SupervisorDashboardScaffold(
-    user: FirebaseUser,
+internal fun SupervisorDashboardScaffold(
+    user: FirebaseUser?,
     languageBadge: String,
     launchHighlightReportId: String?,
     launchOpenChats: Boolean = false,
@@ -575,40 +392,155 @@ private fun SupervisorDashboardScaffold(
     onConsumeLaunchTarget: () -> Unit,
     onOpenLanguagePicker: () -> Unit,
     onReplayBranding: () -> Unit,
+    onSwitchRole: () -> Unit = {},
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val opsViewModel: AdminOpsViewModel = viewModel(
-        key = "SupervisorOpsVM_${user.uid}",
-        factory = viewModelFactory {
-            initializer {
-                AdminOpsViewModel(
-                    user = user,
-                    repository = AdminRepository(context.applicationContext),
-                    appContext = context.applicationContext
-                )
-            }
-        }
-    )
+    val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    val reportsState by opsViewModel.reportsState.collectAsStateWithLifecycle()
-    val sortMode by opsViewModel.sortMode.collectAsStateWithLifecycle()
-    val highPriorityOpenReports by opsViewModel.highPriorityOpenReports.collectAsStateWithLifecycle()
-    val broadcastsState by opsViewModel.broadcastsState.collectAsStateWithLifecycle()
-    val communityPostsState by opsViewModel.communityPostsState.collectAsStateWithLifecycle()
-    val dustbinsState by opsViewModel.dustbinsState.collectAsStateWithLifecycle()
-    val overflowingDustbinsCount by opsViewModel.overflowingDustbinsCount.collectAsStateWithLifecycle()
-    val chatThreadsState by opsViewModel.chatThreadsState.collectAsStateWithLifecycle()
-    val chatReportsState by opsViewModel.chatReportsState.collectAsStateWithLifecycle()
-    val chatBansState by opsViewModel.chatBansState.collectAsStateWithLifecycle()
-    val chatAttentionCount by opsViewModel.chatAttentionCount.collectAsStateWithLifecycle()
-    val selectedChatThreadId by opsViewModel.selectedChatThreadId.collectAsStateWithLifecycle()
-    val selectedChatMessagesState by opsViewModel.selectedChatMessagesState.collectAsStateWithLifecycle()
-    val redemptionsState by opsViewModel.redemptionsState.collectAsStateWithLifecycle()
-    val pendingRedemptionsCount by opsViewModel.pendingRedemptionsCount.collectAsStateWithLifecycle()
-    val feedback by opsViewModel.feedback.collectAsStateWithLifecycle()
-    var activeTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        LocalCivicOpsStore.ensureLoaded(context)
+        LocalSuperAppStore.ensureLoaded(context)
+    }
+    val localOps by LocalCivicOpsStore.state.collectAsStateWithLifecycle()
+    val localSuperApp by LocalSuperAppStore.state.collectAsStateWithLifecycle()
+
+    val opsViewModel: AdminOpsViewModel? = if (user != null) {
+        viewModel(
+            key = "SupervisorOpsVM_${user.uid}",
+            factory = viewModelFactory {
+                initializer {
+                    AdminOpsViewModel(
+                        user = user,
+                        repository = AdminRepository(context.applicationContext),
+                        appContext = context.applicationContext
+                    )
+                }
+            }
+        )
+    } else null
+
+    val emptyDispatchFlow = remember { MutableStateFlow<UiState<List<DispatchReport>>>(UiState.Success(emptyList())) }
+    val emptySortFlow = remember { MutableStateFlow(SupervisorSortMode.DATE) }
+    val emptyHighFlow = remember { MutableStateFlow<List<DispatchReport>>(emptyList()) }
+    val emptyBroadcastFlow = remember { MutableStateFlow<UiState<List<WardBroadcast>>>(UiState.Success(emptyList())) }
+    val emptyPostFlow = remember { MutableStateFlow<UiState<List<CommunityPost>>>(UiState.Success(emptyList())) }
+    val emptyDustbinFlow = remember { MutableStateFlow<UiState<List<PublicDustbin>>>(UiState.Success(emptyList())) }
+    val zeroFlow = remember { MutableStateFlow(0) }
+    val emptyThreadsFlow = remember { MutableStateFlow<UiState<List<ChatThread>>>(UiState.Success(emptyList())) }
+    val emptyChatReportsFlow = remember { MutableStateFlow<UiState<List<ChatReport>>>(UiState.Success(emptyList())) }
+    val emptyBansFlow = remember { MutableStateFlow<UiState<List<ChatBan>>>(UiState.Success(emptyList())) }
+    val nullStringFlow = remember { MutableStateFlow<String?>(null) }
+    val emptyMsgsFlow = remember { MutableStateFlow<UiState<List<ChatMessage>>>(UiState.Success(emptyList())) }
+    val emptyRedemptionsFlow = remember { MutableStateFlow<UiState<List<RewardRedemption>>>(UiState.Success(emptyList())) }
+    val nullFeedbackFlow = remember { MutableStateFlow<AdminFeedback?>(null) }
+    val nullSchedFlow = remember { MutableStateFlow<com.example.model.WardSchedule?>(null) }
+    val emptySettingsFlow = remember { MutableStateFlow(AppPublicSettings()) }
+    val emptyOfficialsFlow = remember { MutableStateFlow<UiState<List<OfficialContact>>>(UiState.Success(emptyList())) }
+    val emptyScrapFlow = remember { MutableStateFlow<UiState<List<ScrapVerificationRequest>>>(UiState.Success(emptyList())) }
+    val emptyLogsFlow = remember { MutableStateFlow<UiState<List<WasteLog>>>(UiState.Success(emptyList())) }
+    val emptyStandingsFlow = remember { MutableStateFlow<UiState<List<CivicStanding>>>(UiState.Success(emptyList())) }
+    val emptyZoneMapFlow = remember { MutableStateFlow<Map<String, String>>(emptyMap()) }
+
+    val cloudReportsState by (opsViewModel?.reportsState ?: emptyDispatchFlow).collectAsStateWithLifecycle()
+    val cloudSortMode by (opsViewModel?.sortMode ?: emptySortFlow).collectAsStateWithLifecycle()
+    val cloudHighPriorityOpenReports by (opsViewModel?.highPriorityOpenReports ?: emptyHighFlow).collectAsStateWithLifecycle()
+    val cloudBroadcastsState by (opsViewModel?.broadcastsState ?: emptyBroadcastFlow).collectAsStateWithLifecycle()
+    val cloudCommunityPostsState by (opsViewModel?.communityPostsState ?: emptyPostFlow).collectAsStateWithLifecycle()
+    val cloudDustbinsState by (opsViewModel?.dustbinsState ?: emptyDustbinFlow).collectAsStateWithLifecycle()
+    val cloudOverflowingDustbinsCount by (opsViewModel?.overflowingDustbinsCount ?: zeroFlow).collectAsStateWithLifecycle()
+    val cloudChatThreadsState by (opsViewModel?.chatThreadsState ?: emptyThreadsFlow).collectAsStateWithLifecycle()
+    val cloudChatReportsState by (opsViewModel?.chatReportsState ?: emptyChatReportsFlow).collectAsStateWithLifecycle()
+    val cloudChatBansState by (opsViewModel?.chatBansState ?: emptyBansFlow).collectAsStateWithLifecycle()
+    val cloudChatAttentionCount by (opsViewModel?.chatAttentionCount ?: zeroFlow).collectAsStateWithLifecycle()
+    val cloudSelectedChatThreadId by (opsViewModel?.selectedChatThreadId ?: nullStringFlow).collectAsStateWithLifecycle()
+    val cloudSelectedChatMessagesState by (opsViewModel?.selectedChatMessagesState ?: emptyMsgsFlow).collectAsStateWithLifecycle()
+    val cloudRedemptionsState by (opsViewModel?.redemptionsState ?: emptyRedemptionsFlow).collectAsStateWithLifecycle()
+    val cloudPendingRedemptionsCount by (opsViewModel?.pendingRedemptionsCount ?: zeroFlow).collectAsStateWithLifecycle()
+    val feedback by (opsViewModel?.feedback ?: nullFeedbackFlow).collectAsStateWithLifecycle()
+    val cloudWardSchedule by (opsViewModel?.wardScheduleState ?: nullSchedFlow).collectAsStateWithLifecycle()
+    val cloudAppPublicSettings by (opsViewModel?.appPublicSettingsState ?: emptySettingsFlow).collectAsStateWithLifecycle()
+    val cloudCommunityOfficialsState by (opsViewModel?.communityOfficialsState ?: emptyOfficialsFlow).collectAsStateWithLifecycle()
+    val cloudScrapVerificationsState by (opsViewModel?.scrapVerificationsState ?: emptyScrapFlow).collectAsStateWithLifecycle()
+    val cloudPendingScrapVerifCount by (opsViewModel?.pendingScrapVerifCount ?: zeroFlow).collectAsStateWithLifecycle()
+    val cloudWasteLogsState by (opsViewModel?.wasteLogsState ?: emptyLogsFlow).collectAsStateWithLifecycle()
+    val cloudStandingsState by (opsViewModel?.standingsState ?: emptyStandingsFlow).collectAsStateWithLifecycle()
+    val cloudUserZones by (opsViewModel?.userZonesState ?: emptyZoneMapFlow).collectAsStateWithLifecycle()
+
+    var localSortMode by rememberSaveable { mutableStateOf(SupervisorSortMode.DATE) }
+    var localSelectedChatThreadId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val defaultZone = NeighborhoodZone.CHENNAI_CENTRAL
+    val reportsState: UiState<List<DispatchReport>> =
+        if (opsViewModel != null) cloudReportsState else UiState.Success(localOps.dispatchReports)
+    val sortMode = if (opsViewModel != null) cloudSortMode else localSortMode
+    val highPriorityOpenReports = if (opsViewModel != null) {
+        cloudHighPriorityOpenReports
+    } else {
+        localOps.dispatchReports.filter {
+            ReportSeverity.fromRaw(it.severity) == ReportSeverity.HIGH &&
+                ReportStatus.fromRaw(it.status).normalized() != ReportStatus.CLEANED
+        }
+    }
+    val broadcastsState: UiState<List<WardBroadcast>> =
+        if (opsViewModel != null) cloudBroadcastsState else UiState.Success(localOps.wardBroadcasts)
+    val communityPostsState: UiState<List<CommunityPost>> =
+        if (opsViewModel != null) cloudCommunityPostsState else UiState.Success(localOps.communityPosts)
+    val dustbinsState: UiState<List<PublicDustbin>> =
+        if (opsViewModel != null) cloudDustbinsState else UiState.Success(localOps.publicDustbins)
+    val overflowingDustbinsCount = if (opsViewModel != null) {
+        cloudOverflowingDustbinsCount
+    } else {
+        localOps.publicDustbins.count { DustbinStatus.fromRaw(it.status) == DustbinStatus.OVERFLOWING }
+    }
+    val chatThreadsState: UiState<List<ChatThread>> =
+        if (opsViewModel != null) cloudChatThreadsState else UiState.Success(localOps.chatThreads)
+    val chatReportsState: UiState<List<ChatReport>> =
+        if (opsViewModel != null) cloudChatReportsState else UiState.Success(localOps.chatReports)
+    val chatBansState: UiState<List<ChatBan>> =
+        if (opsViewModel != null) cloudChatBansState else UiState.Success(localOps.chatBans)
+    val chatAttentionCount = if (opsViewModel != null) {
+        cloudChatAttentionCount
+    } else {
+        localOps.chatThreads.sumOf { if (it.unreadByAdmin > 0L) 1 else 0 } +
+            localOps.chatReports.count { ChatReportStatus.fromRaw(it.status) == ChatReportStatus.OPEN }
+    }
+    val selectedChatThreadId = if (opsViewModel != null) cloudSelectedChatThreadId else localSelectedChatThreadId
+    val selectedChatMessagesState: UiState<List<ChatMessage>> = if (opsViewModel != null) {
+        cloudSelectedChatMessagesState
+    } else {
+        UiState.Success(localSelectedChatThreadId?.let { localOps.chatMessages[it] }.orEmpty())
+    }
+    val redemptionsState: UiState<List<RewardRedemption>> =
+        if (opsViewModel != null) cloudRedemptionsState else UiState.Success(localOps.redemptions)
+    val pendingRedemptionsCount = if (opsViewModel != null) {
+        cloudPendingRedemptionsCount
+    } else {
+        localOps.redemptions.count { RewardRedemptionStatus.fromRaw(it.status) == RewardRedemptionStatus.PENDING }
+    }
+    val wardSchedule = if (opsViewModel != null) cloudWardSchedule else localOps.wardSchedules[defaultZone.id]
+    val appPublicSettings = if (opsViewModel != null) cloudAppPublicSettings else localOps.appPublicSettings
+    val communityOfficialsState: UiState<List<OfficialContact>> =
+        if (opsViewModel != null) cloudCommunityOfficialsState else UiState.Success(localOps.officialContacts)
+    val scrapVerificationsState: UiState<List<ScrapVerificationRequest>> =
+        if (opsViewModel != null) cloudScrapVerificationsState else UiState.Success(localOps.scrapVerifications)
+    val pendingScrapVerifCount = if (opsViewModel != null) {
+        cloudPendingScrapVerifCount
+    } else {
+        localOps.scrapVerifications.count { ScrapVerificationStatus.fromRaw(it.status) == ScrapVerificationStatus.PENDING }
+    }
+    val wasteLogsState: UiState<List<WasteLog>> =
+        if (opsViewModel != null) cloudWasteLogsState else UiState.Success(localOps.wasteLogs)
+    val standingsState: UiState<List<CivicStanding>> =
+        if (opsViewModel != null) cloudStandingsState else UiState.Success(localOps.leaderboard)
+    val userZones = if (opsViewModel != null) {
+        cloudUserZones
+    } else {
+        mapOf(LOCAL_CITIZEN_USER_ID to localOps.profile.neighborhoodZone)
+    }
+
+    var activeTab by rememberSaveable { mutableStateOf(AdminTab.OVERVIEW) }
 
     val activeFcmBanner by AdminHighPriorityAlertCoordinator.activeBanner.collectAsStateWithLifecycle()
     val fcmToken by AdminHighPriorityAlertCoordinator.fcmToken.collectAsStateWithLifecycle()
@@ -616,24 +548,35 @@ private fun SupervisorDashboardScaffold(
 
     val appRes = LocalAppResources.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val showSnackRes: (Int) -> Unit = { resId ->
+        scope.launch { snackbarHostState.showSnackbar(appRes.getString(resId)) }
+    }
+    val showSnackRaw: (String) -> Unit = { msg ->
+        if (msg.isNotBlank()) scope.launch { snackbarHostState.showSnackbar(msg) }
+    }
     LaunchedEffect(feedback, appRes) {
         feedback?.let {
             val msg = it.messageRes?.let { res -> appRes.getString(res) } ?: it.rawError.orEmpty()
             if (msg.isNotBlank()) snackbarHostState.showSnackbar(msg)
-            opsViewModel.clearFeedback()
+            opsViewModel?.clearFeedback()
         }
     }
 
     var highlightedReportId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(launchHighlightReportId, launchOpenChats, launchChatThreadId) {
         if (!launchHighlightReportId.isNullOrBlank()) {
-            activeTabIndex = 0
+            activeTab = AdminTab.REPORTS
             highlightedReportId = launchHighlightReportId
             onConsumeLaunchTarget()
         } else if (launchOpenChats) {
-            activeTabIndex = 2
+            activeTab = AdminTab.CHATS
             if (!launchChatThreadId.isNullOrBlank()) {
-                opsViewModel.selectChatThread(launchChatThreadId)
+                if (opsViewModel != null) {
+                    opsViewModel.selectChatThread(launchChatThreadId)
+                } else {
+                    localSelectedChatThreadId = launchChatThreadId
+                    LocalCivicOpsStore.markAdminThreadRead(context, launchChatThreadId)
+                }
             }
             onConsumeLaunchTarget()
         }
@@ -646,14 +589,6 @@ private fun SupervisorDashboardScaffold(
     var showOfficialsModSheet by rememberSaveable { mutableStateOf(false) }
     var showScrapVerifSheet by rememberSaveable { mutableStateOf(false) }
     var showFcmSheet by rememberSaveable { mutableStateOf(false) }
-    val wardSchedule by opsViewModel.wardScheduleState.collectAsStateWithLifecycle()
-    val appPublicSettings by opsViewModel.appPublicSettingsState.collectAsStateWithLifecycle()
-    val communityOfficialsState by opsViewModel.communityOfficialsState.collectAsStateWithLifecycle()
-    val scrapVerificationsState by opsViewModel.scrapVerificationsState.collectAsStateWithLifecycle()
-    val pendingScrapVerifCount by opsViewModel.pendingScrapVerifCount.collectAsStateWithLifecycle()
-    val wasteLogsState by opsViewModel.wasteLogsState.collectAsStateWithLifecycle()
-    val standingsState by opsViewModel.standingsState.collectAsStateWithLifecycle()
-    val userZones by opsViewModel.userZonesState.collectAsStateWithLifecycle()
 
     val upgradesRepo = remember(context) { com.example.data.CivicUpgradesRepository(context.applicationContext) }
     val callSignalingRepo = remember(context) { com.example.data.CallSignalingRepository(context.applicationContext) }
@@ -668,11 +603,11 @@ private fun SupervisorDashboardScaffold(
     var incomingCallRoom by remember { mutableStateOf<com.example.model.CallRoom?>(null) }
     var pendingAcceptRoom by remember { mutableStateOf<com.example.model.CallRoom?>(null) }
     var pendingOutgoingCall by remember { mutableStateOf<Triple<String, String, com.example.model.CallType>?>(null) }
-    var allCollectors by remember { mutableStateOf<List<com.example.model.GarbageCollector>>(emptyList()) }
+    var cloudCollectors by remember { mutableStateOf<List<com.example.model.GarbageCollector>>(emptyList()) }
     var selectedAttendanceDate by rememberSaveable {
         mutableStateOf(com.example.data.CollectorAttendanceRepository.todayDateKey())
     }
-    var attendanceRecords by remember { mutableStateOf<List<com.example.model.CollectorAttendanceRecord>>(emptyList()) }
+    var cloudAttendanceRecords by remember { mutableStateOf<List<com.example.model.CollectorAttendanceRecord>>(emptyList()) }
     val requestCallPermissions = com.example.ui.rememberCallPermissionLauncher(
         onReady = { type ->
             val pending = pendingOutgoingCall
@@ -681,7 +616,7 @@ private fun SupervisorDashboardScaffold(
                 pendingOutgoingCall = null
                 pendingAcceptRoom = null
                 callManager.startOutgoingCall(
-                    callerName = user.displayName?.takeIf { it.isNotBlank() } ?: "Sanitary Supervisor",
+                    callerName = user?.displayName?.takeIf { it.isNotBlank() } ?: "Sanitary Supervisor",
                     calleeId = pending.first,
                     calleeName = pending.second,
                     callType = type,
@@ -726,10 +661,11 @@ private fun SupervisorDashboardScaffold(
     }
 
     // Handle Answer / Decline tapped from the incoming call notification
-    LaunchedEffect(launchCallRoomId, launchCallAction) {
+    LaunchedEffect(launchCallRoomId, launchCallAction, user?.uid) {
         val roomId = launchCallRoomId ?: return@LaunchedEffect
         val action = launchCallAction
         onConsumeLaunchTarget()
+        if (user == null) return@LaunchedEffect
         when (action) {
             com.example.notifications.CallNotificationHelper.ACTION_DECLINE -> {
                 callManager.rejectIncomingCall(roomId)
@@ -751,17 +687,40 @@ private fun SupervisorDashboardScaffold(
         }
     }
 
-    var dustbinRequests by remember { mutableStateOf<List<com.example.model.DustbinRequest>>(emptyList()) }
-    var nationalDirectives by remember { mutableStateOf<List<com.example.model.NationalDirective>>(emptyList()) }
-    LaunchedEffect(user.uid) {
-        launch { upgradesRepo.observeDustbinRequests(forUserId = null).collect { dustbinRequests = it } }
-        launch { upgradesRepo.observeNationalDirectives().collect { nationalDirectives = it } }
+    var cloudDustbinRequests by remember { mutableStateOf<List<com.example.model.DustbinRequest>>(emptyList()) }
+    var cloudNationalDirectives by remember { mutableStateOf<List<com.example.model.NationalDirective>>(emptyList()) }
+    val greenCreditRepo = remember(context) { com.example.data.GreenCreditAndBusinessRepository(context.applicationContext) }
+    var cloudBigBusinesses by remember { mutableStateOf<List<com.example.model.BigBusiness>>(emptyList()) }
+    var cloudGcListings by remember { mutableStateOf<List<com.example.model.GreenCreditListing>>(emptyList()) }
+    var cloudGcAllTrades by remember { mutableStateOf<List<com.example.model.GreenCreditTrade>>(emptyList()) }
+
+    LaunchedEffect(user?.uid) {
+        if (user == null) return@LaunchedEffect
+        launch { upgradesRepo.observeDustbinRequests(forUserId = null).collect { cloudDustbinRequests = it } }
+        launch { upgradesRepo.observeNationalDirectives().collect { cloudNationalDirectives = it } }
         launch { callSignalingRepo.observeIncomingCalls(user.uid, isAdmin = true).collect { incomingCallRoom = it } }
-        launch { collectorRepo.observeCollectors().collect { allCollectors = it } }
+        launch { collectorRepo.observeCollectors().collect { cloudCollectors = it } }
+        launch { greenCreditRepo.observeBigBusinesses().collect { cloudBigBusinesses = it } }
+        launch { greenCreditRepo.observeCreditListings().collect { cloudGcListings = it } }
+        launch { greenCreditRepo.observeAllTrades().collect { cloudGcAllTrades = it } }
     }
-    LaunchedEffect(user.uid, selectedAttendanceDate) {
-        collectorRepo.observeAttendanceForDate(selectedAttendanceDate).collect { attendanceRecords = it }
+    LaunchedEffect(user?.uid, selectedAttendanceDate) {
+        if (user == null) return@LaunchedEffect
+        collectorRepo.observeAttendanceForDate(selectedAttendanceDate).collect { cloudAttendanceRecords = it }
     }
+
+    val allCollectors = if (user != null) cloudCollectors else localOps.collectors
+    val attendanceRecords = if (user != null) {
+        cloudAttendanceRecords
+    } else {
+        localOps.attendanceByDate[selectedAttendanceDate].orEmpty()
+    }
+    val dustbinRequests = if (user != null) cloudDustbinRequests else localOps.dustbinRequests
+    val nationalDirectives = if (user != null) cloudNationalDirectives else localOps.nationalDirectives
+    val bigBusinesses = if (user != null) cloudBigBusinesses else localOps.bigBusinesses
+    val gcListings = if (user != null) cloudGcListings else localOps.gcListings
+    val gcAllTrades = if (user != null) cloudGcAllTrades else localOps.gcTrades
+
     val allReportsList = (reportsState as? UiState.Success)?.data.orEmpty()
     val allDustbinsList = (dustbinsState as? UiState.Success)?.data.orEmpty()
     val allStandingsList = (standingsState as? UiState.Success)?.data.orEmpty()
@@ -770,10 +729,11 @@ private fun SupervisorDashboardScaffold(
     }
 
     // Dismissible in-app top chat notification banner for Admin
-    var lastSeenAdminUnread by rememberSaveable(user.uid) { mutableIntStateOf(0) }
+    val bannerScopeKey = user?.uid ?: "local_supervisor"
+    var lastSeenAdminUnread by rememberSaveable(bannerScopeKey) { mutableIntStateOf(0) }
     var showAdminChatBanner by remember { mutableStateOf(false) }
-    LaunchedEffect(chatAttentionCount, activeTabIndex) {
-        if (activeTabIndex == 2) {
+    LaunchedEffect(chatAttentionCount, activeTab) {
+        if (activeTab == AdminTab.CHATS) {
             showAdminChatBanner = false
             lastSeenAdminUnread = chatAttentionCount
         } else if (chatAttentionCount > lastSeenAdminUnread && chatAttentionCount > 0) {
@@ -787,20 +747,20 @@ private fun SupervisorDashboardScaffold(
     var hasNotificationPermission by remember {
         mutableStateOf(AdminHighPriorityAlertCoordinator.hasNotificationPermission(context))
     }
-    var askedNotificationPermission by rememberSaveable(user.uid) { mutableStateOf(false) }
+    var askedNotificationPermission by rememberSaveable(bannerScopeKey) { mutableStateOf(false) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasNotificationPermission = granted || AdminHighPriorityAlertCoordinator.hasNotificationPermission(context)
-        if (hasNotificationPermission) {
+        if (hasNotificationPermission && user != null) {
             com.example.notifications.AlertMonitorService.start(context)
         }
     }
 
-    val defaultZone = NeighborhoodZone.CHENNAI_CENTRAL
-    LaunchedEffect(defaultZone) {
-        AdminHighPriorityAlertCoordinator.syncFcmSubscriptions(context, defaultZone)
+    LaunchedEffect(defaultZone, user?.uid) {
         com.example.notifications.CallNotificationHelper.ensureChannel(context)
+        if (user == null) return@LaunchedEffect
+        AdminHighPriorityAlertCoordinator.syncFcmSubscriptions(context, defaultZone)
         if (hasNotificationPermission) {
             com.example.notifications.AlertMonitorService.start(context)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotificationPermission) {
@@ -809,16 +769,27 @@ private fun SupervisorDashboardScaffold(
         }
     }
 
-    LaunchedEffect(reportsState, highPriorityOpenReports) {
-        opsViewModel.checkAndDispatchHighPriorityAlert(context, highPriorityOpenReports)
+    LaunchedEffect(reportsState, highPriorityOpenReports, opsViewModel) {
+        opsViewModel?.checkAndDispatchHighPriorityAlert(context, highPriorityOpenReports)
     }
+
+    val activeWorkersCount = remember(localSuperApp.workers) {
+        localSuperApp.workers.count { it.onDuty }
+    }
+    val staffCandidates = remember(allCollectors, localSuperApp.workers) {
+        (allCollectors.map { it.name.trim() } + localSuperApp.workers.map { it.name.trim() })
+            .filter { it.isNotBlank() }
+            .distinct()
+    }
+    val effectiveAdminUid = user?.uid ?: "local_supervisor"
+    val effectiveAdminName = user?.displayName?.takeIf { it.isNotBlank() } ?: "Sanitary Supervisor"
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (activeTabIndex != 2) {
+            if (activeTab != AdminTab.CHATS) {
                 SmallFloatingActionButton(
                     onClick = { showAlertSheet = true },
                     containerColor = AdminNavyPrimary,
@@ -866,7 +837,11 @@ private fun SupervisorDashboardScaffold(
                             modifier = Modifier.testTag("admin_topbar_title")
                         )
                         Text(
-                            text = lStr(R.string.supervisor_subtitle, opsViewModel.userEmail),
+                            text = if (user != null) {
+                                lStr(R.string.supervisor_subtitle, opsViewModel?.userEmail ?: user.email.orEmpty())
+                            } else {
+                                lStr(R.string.admin_local_mode_subtitle)
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -875,6 +850,31 @@ private fun SupervisorDashboardScaffold(
                     }
                 },
                 actions = {
+                    if (user == null) {
+                        FilledTonalButton(
+                            onClick = {
+                                onGoogleSignInClicked(
+                                    context = context,
+                                    credentialManager = credentialManager,
+                                    onAuthSuccess = {},
+                                    onAuthError = { msg -> showSnackRaw(msg) },
+                                    scope = scope
+                                )
+                            },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("admin_topbar_signin_button")
+                        ) {
+                            Icon(Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = lStr(R.string.call_signin_action),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = { showCommunityModSheet = true },
                         modifier = Modifier.testTag("supervisor_moderate_community_button")
@@ -1004,23 +1004,59 @@ private fun SupervisorDashboardScaffold(
                                 },
                                 onClick = {
                                     showOverflowMenu = false
+                                    LocalSuperAppStore.setRole(context, AppRole.CITIZEN)
                                     context.startActivity(
                                         Intent(context, com.example.MainActivity::class.java)
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     )
                                 },
                                 modifier = Modifier.testTag("admin_switch_to_citizen_button")
                             )
-                            HorizontalDivider()
                             DropdownMenuItem(
-                                text = { Text(lStr(R.string.action_sign_out)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null) },
+                                text = { Text(lStr(R.string.action_switch_role)) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Rounded.SwapHoriz,
+                                        contentDescription = null,
+                                        tint = AdminNavyPrimary
+                                    )
+                                },
                                 onClick = {
                                     showOverflowMenu = false
-                                    onSignOut()
+                                    onSwitchRole()
                                 },
-                                modifier = Modifier.testTag("admin_sign_out_button")
+                                modifier = Modifier.testTag("admin_switch_role_button")
                             )
+                            HorizontalDivider()
+                            if (user == null) {
+                                DropdownMenuItem(
+                                    text = { Text(lStr(R.string.admin_sign_in_cloud_sync)) },
+                                    leadingIcon = {
+                                        Icon(Icons.Rounded.AccountCircle, contentDescription = null, tint = AdminNavyPrimary)
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onGoogleSignInClicked(
+                                            context = context,
+                                            credentialManager = credentialManager,
+                                            onAuthSuccess = { },
+                                            onAuthError = { msg -> showSnackRaw(msg) },
+                                            scope = scope
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("admin_sign_in_cloud_button")
+                                )
+                            } else {
+                                DropdownMenuItem(
+                                    text = { Text(lStr(R.string.action_sign_out)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onSignOut()
+                                    },
+                                    modifier = Modifier.testTag("admin_sign_out_button")
+                                )
+                            }
                         }
                     }
                 },
@@ -1038,17 +1074,28 @@ private fun SupervisorDashboardScaffold(
             AdminHighPriorityFcmBanner(
                 alert = activeFcmBanner,
                 onInspectIssue = { reportId ->
+                    activeTab = AdminTab.REPORTS
                     highlightedReportId = reportId.takeIf { it.isNotBlank() }
-                    opsViewModel.dismissActiveHighPriorityBanner()
+                    if (opsViewModel != null) {
+                        opsViewModel.dismissActiveHighPriorityBanner()
+                    } else {
+                        AdminHighPriorityAlertCoordinator.dismissBanner()
+                    }
                 },
-                onDismiss = { opsViewModel.dismissActiveHighPriorityBanner() }
+                onDismiss = {
+                    if (opsViewModel != null) {
+                        opsViewModel.dismissActiveHighPriorityBanner()
+                    } else {
+                        AdminHighPriorityAlertCoordinator.dismissBanner()
+                    }
+                }
             )
 
             if (showAdminChatBanner) {
                 androidx.compose.material3.Surface(
                     onClick = {
                         showAdminChatBanner = false
-                        activeTabIndex = 2
+                        activeTab = AdminTab.CHATS
                     },
                     color = AdminNavyPrimary.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, AdminNavyPrimary.copy(alpha = 0.45f)),
@@ -1098,251 +1145,367 @@ private fun SupervisorDashboardScaffold(
                 )
             }
 
+            val selectedTabIndex = AdminTab.entries.indexOf(activeTab).coerceAtLeast(0)
             androidx.compose.material3.PrimaryScrollableTabRow(
-                selectedTabIndex = activeTabIndex,
+                selectedTabIndex = selectedTabIndex,
                 edgePadding = 8.dp,
                 containerColor = MaterialTheme.colorScheme.background,
                 contentColor = AdminNavyPrimary
             ) {
-                Tab(
-                    selected = activeTabIndex == 0,
-                    onClick = { activeTabIndex = 0 },
-                    text = {
-                        Text(
-                            text = lStr(R.string.admin_tab_reports),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (activeTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    modifier = Modifier.testTag("admin_tab_reports")
-                )
-                Tab(
-                    selected = activeTabIndex == 1,
-                    onClick = { activeTabIndex = 1 },
-                    text = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = lStr(R.string.admin_tab_dustbins),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (activeTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (overflowingDustbinsCount > 0) {
-                                Badge(
-                                    containerColor = AdminCrimsonUrgent,
-                                    contentColor = Color.White
-                                ) {
-                                    Text("$overflowingDustbinsCount")
+                val activeColCount = allCollectors.count { it.active }
+                AdminTab.entries.forEach { tab ->
+                    val isSelected = activeTab == tab
+                    val badgeCount = when (tab) {
+                        AdminTab.DUSTBINS -> overflowingDustbinsCount
+                        AdminTab.CHATS -> chatAttentionCount
+                        AdminTab.REWARDS -> pendingRedemptionsCount
+                        AdminTab.COLLECTORS -> activeColCount
+                        AdminTab.BUSINESSES -> bigBusinesses.size
+                        AdminTab.WORKERS -> activeWorkersCount
+                        else -> 0
+                    }
+                    val badgeColor = when (tab) {
+                        AdminTab.COLLECTORS, AdminTab.WORKERS -> AdminEmeraldOps
+                        AdminTab.BUSINESSES -> AdminNavyPrimary
+                        else -> AdminCrimsonUrgent
+                    }
+                    Tab(
+                        selected = isSelected,
+                        onClick = { activeTab = tab },
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = lStr(tab.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 2,
+                                    textAlign = TextAlign.Center,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (badgeCount > 0) {
+                                    Badge(
+                                        containerColor = badgeColor,
+                                        contentColor = Color.White
+                                    ) {
+                                        Text("$badgeCount")
+                                    }
                                 }
                             }
-                        }
-                    },
-                    modifier = Modifier.testTag("admin_tab_dustbins")
-                )
-                Tab(
-                    selected = activeTabIndex == 2,
-                    onClick = { activeTabIndex = 2 },
-                    text = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = lStr(R.string.admin_tab_chats),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (activeTabIndex == 2) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (chatAttentionCount > 0) {
-                                Badge(
-                                    containerColor = AdminCrimsonUrgent,
-                                    contentColor = Color.White
-                                ) {
-                                    Text("$chatAttentionCount")
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.testTag("admin_tab_chats")
-                )
-                Tab(
-                    selected = activeTabIndex == 3,
-                    onClick = { activeTabIndex = 3 },
-                    text = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = lStr(R.string.admin_tab_rewards),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (activeTabIndex == 3) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (pendingRedemptionsCount > 0) {
-                                Badge(
-                                    containerColor = AdminCrimsonUrgent,
-                                    contentColor = Color.White
-                                ) {
-                                    Text("$pendingRedemptionsCount")
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.testTag("admin_tab_rewards")
-                )
-                Tab(
-                    selected = activeTabIndex == 4,
-                    onClick = { activeTabIndex = 4 },
-                    text = {
-                        Text(
-                            text = lStr(R.string.admin_tab_state_kpi),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (activeTabIndex == 4) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    modifier = Modifier.testTag("admin_tab_state_kpi")
-                )
-                Tab(
-                    selected = activeTabIndex == 5,
-                    onClick = { activeTabIndex = 5 },
-                    text = {
-                        Text(
-                            text = lStr(R.string.admin_tab_command),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (activeTabIndex == 5) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    modifier = Modifier.testTag("admin_tab_command")
-                )
-                Tab(
-                    selected = activeTabIndex == 6,
-                    onClick = { activeTabIndex = 6 },
-                    text = {
-                        val activeColCount = allCollectors.count { it.active }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = lStr(R.string.admin_tab_collectors),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (activeTabIndex == 6) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (activeColCount > 0) {
-                                Badge(
-                                    containerColor = AdminEmeraldOps,
-                                    contentColor = Color.White
-                                ) {
-                                    Text("$activeColCount")
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.testTag("admin_tab_collectors")
-                )
+                        },
+                        modifier = Modifier.testTag(tab.testTag)
+                    )
+                }
             }
 
-            when (activeTabIndex) {
-                0 -> AdminReportsScreen(
+            when (activeTab) {
+                AdminTab.OVERVIEW -> AdminOverviewHubScreen(
+                    user = user,
+                    onAuthError = { msg -> showSnackRaw(msg) },
+                    reports = allReportsList,
+                    highPriorityOpenCount = highPriorityOpenReports.size,
+                    dustbins = allDustbinsList,
+                    collectors = allCollectors,
+                    attendanceRecords = attendanceRecords,
+                    workers = localSuperApp.workers,
+                    workerTasks = localSuperApp.tasks,
+                    chatAttentionCount = chatAttentionCount,
+                    pendingRedemptionsCount = pendingRedemptionsCount,
+                    pendingScrapCount = pendingScrapVerifCount,
+                    dustbinRequests = dustbinRequests,
+                    bigBusinesses = bigBusinesses,
+                    onSelectTab = { activeTab = it },
+                    onOpenAlertSheet = { showAlertSheet = true },
+                    onOpenFcmSheet = { showFcmSheet = true },
+                    onOpenCommunityModSheet = { showCommunityModSheet = true },
+                    onOpenScrapSheet = { showScrapVerifSheet = true },
+                    onOpenScheduleSheet = { showScheduleSheet = true },
+                    onOpenOfficialsSheet = { showOfficialsModSheet = true },
+                    onOpenSettingsSheet = { showAppSettingsSheet = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+                AdminTab.REPORTS -> AdminReportsScreen(
                     reportsState = reportsState,
                     sortMode = sortMode,
-                    onSortModeChange = { opsViewModel.setSortMode(it) },
+                    onSortModeChange = { mode ->
+                        if (opsViewModel != null) opsViewModel.setSortMode(mode) else localSortMode = mode
+                    },
                     highlightedReportId = highlightedReportId,
                     onClearHighlight = { highlightedReportId = null },
+                    staffCandidates = staffCandidates,
+                    onAssignStaff = { report, staffName ->
+                        val nextStatus = if (ReportStatus.fromRaw(report.status).normalized() == ReportStatus.REPORTED) {
+                            ReportStatus.IN_PROGRESS
+                        } else {
+                            ReportStatus.fromRaw(report.status).normalized()
+                        }
+                        if (opsViewModel != null) {
+                            opsViewModel.updateReportDispatch(
+                                report = report,
+                                status = nextStatus,
+                                note = report.resolutionNote,
+                                assignedStaffName = staffName
+                            )
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.updateReportDispatch(
+                                    context = context,
+                                    report = report,
+                                    status = nextStatus,
+                                    resolutionNote = report.resolutionNote,
+                                    staffName = staffName
+                                ).onSuccess {
+                                    showSnackRaw(appRes.getString(R.string.admin_assigned_to_fmt, staffName))
+                                }.onFailure { err ->
+                                    showSnackRaw(err.localizedMessage ?: "Failed to assign report")
+                                }
+                            }
+                        }
+                    },
                     onUpdateReport = { report, status, note ->
-                        opsViewModel.updateReportDispatch(report, status, note)
+                        if (opsViewModel != null) {
+                            opsViewModel.updateReportDispatch(report, status, note)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.updateReportDispatch(context, report, status, note)
+                                    .onSuccess { showSnackRes(R.string.admin_msg_report_updated) }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update report") }
+                            }
+                        }
                     },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                1 -> AdminDustbinsScreen(
+                AdminTab.DUSTBINS -> AdminDustbinsScreen(
                     dustbinsState = dustbinsState,
                     onAddOfficialDustbin = { binType, lat, lng, note, areaLabel, photoData, onDone ->
-                        opsViewModel.addOfficialDustbin(
-                            binType = binType,
-                            latitude = lat,
-                            longitude = lng,
-                            note = note,
-                            areaLabel = areaLabel,
-                            photoData = photoData,
-                            onSuccess = onDone
-                        )
+                        if (opsViewModel != null) {
+                            opsViewModel.addOfficialDustbin(
+                                binType = binType,
+                                latitude = lat,
+                                longitude = lng,
+                                note = note,
+                                areaLabel = areaLabel,
+                                photoData = photoData,
+                                onSuccess = onDone
+                            )
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.addPublicDustbin(
+                                    context = context,
+                                    binType = binType,
+                                    latitude = lat,
+                                    longitude = lng,
+                                    note = note,
+                                    areaLabel = areaLabel,
+                                    photoData = photoData,
+                                    isOfficial = true
+                                ).onSuccess {
+                                    showSnackRes(R.string.admin_msg_dustbin_added)
+                                    onDone()
+                                }.onFailure { err ->
+                                    showSnackRaw(err.localizedMessage ?: "Failed to add dustbin")
+                                }
+                            }
+                        }
                     },
-                    onMarkResolved = { binId -> opsViewModel.markDustbinResolved(binId) },
-                    onDeleteDustbin = { binId -> opsViewModel.deletePublicDustbin(binId) },
+                    onMarkResolved = { binId ->
+                        if (opsViewModel != null) {
+                            opsViewModel.markDustbinResolved(binId)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.markDustbinResolved(context, binId)
+                                    .onSuccess { showSnackRes(R.string.admin_msg_dustbin_resolved) }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update dustbin") }
+                            }
+                        }
+                    },
+                    onDeleteDustbin = { binId ->
+                        if (opsViewModel != null) {
+                            opsViewModel.deletePublicDustbin(binId)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.deletePublicDustbin(context, binId)
+                                    .onSuccess { showSnackRes(R.string.admin_msg_dustbin_deleted) }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to delete dustbin") }
+                            }
+                        }
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                2 -> AdminChatScreen(
-                    adminUserId = user.uid,
-                    adminDisplayName = user.displayName?.takeIf { it.isNotBlank() } ?: "Sanitary Supervisor",
+                AdminTab.CHATS -> AdminChatScreen(
+                    adminUserId = effectiveAdminUid,
+                    adminDisplayName = effectiveAdminName,
                     adminZoneId = "ALL",
                     threadsState = chatThreadsState,
                     reportsState = chatReportsState,
                     bansState = chatBansState,
                     selectedThreadId = selectedChatThreadId,
                     selectedMessagesState = selectedChatMessagesState,
-                    onSelectThread = { opsViewModel.selectChatThread(it) },
-                    onSendAdminMessage = { threadId, threadType, msgType, text, photoData, voiceData, voiceDur, replyPreview, onDone ->
-                        opsViewModel.sendAdminChatMessage(
-                            threadId = threadId,
-                            threadType = threadType,
-                            messageType = msgType,
-                            text = text,
-                            photoData = photoData,
-                            voiceNoteData = voiceData,
-                            voiceNoteDurationSec = voiceDur,
-                            replyToPreview = replyPreview,
-                            onSuccess = onDone
-                        )
+                    onSelectThread = { threadId ->
+                        if (opsViewModel != null) {
+                            opsViewModel.selectChatThread(threadId)
+                        } else {
+                            localSelectedChatThreadId = threadId
+                            if (!threadId.isNullOrBlank()) {
+                                scope.launch { LocalCivicOpsStore.markAdminThreadRead(context, threadId) }
+                            }
+                        }
                     },
-                    onToggleThreadLock = { threadId, locked -> opsViewModel.setThreadLocked(threadId, locked) },
-                    onDeleteMessage = { threadId, msgId -> opsViewModel.deleteAnyChatMessage(threadId, msgId) },
-                    onDeleteThread = { threadId -> opsViewModel.deleteChatThread(threadId) },
-                    onResolveReport = { report, removeMessage -> opsViewModel.resolveChatReport(report, removeMessage) },
-                    onSetUserBanned = { targetUid, name, reason, banned -> opsViewModel.setUserChatBanned(targetUid, name, reason, banned) },
+                    onSendAdminMessage = { threadId, threadType, msgType, text, photoData, voiceData, voiceDur, replyPreview, onDone ->
+                        if (opsViewModel != null) {
+                            opsViewModel.sendAdminChatMessage(
+                                threadId = threadId,
+                                threadType = threadType,
+                                messageType = msgType,
+                                text = text,
+                                photoData = photoData,
+                                voiceNoteData = voiceData,
+                                voiceNoteDurationSec = voiceDur,
+                                replyToPreview = replyPreview,
+                                onSuccess = onDone
+                            )
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.sendAdminChatMessage(
+                                    context = context,
+                                    threadId = threadId,
+                                    threadType = threadType,
+                                    senderName = effectiveAdminName,
+                                    messageType = msgType,
+                                    text = text,
+                                    photoData = photoData,
+                                    voiceNoteData = voiceData,
+                                    voiceNoteDurationSec = voiceDur,
+                                    replyToPreview = replyPreview
+                                ).onSuccess { onDone() }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to send message") }
+                            }
+                        }
+                    },
+                    onToggleThreadLock = { threadId, locked ->
+                        if (opsViewModel != null) {
+                            opsViewModel.setThreadLocked(threadId, locked)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.setThreadLocked(context, threadId, locked)
+                                    .onSuccess {
+                                        showSnackRes(
+                                            if (locked) R.string.admin_chat_msg_locked else R.string.admin_chat_msg_unlocked
+                                        )
+                                    }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update thread") }
+                            }
+                        }
+                    },
+                    onDeleteMessage = { threadId, msgId ->
+                        if (opsViewModel != null) {
+                            opsViewModel.deleteAnyChatMessage(threadId, msgId)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.deleteChatMessage(context, threadId, msgId)
+                                    .onSuccess { showSnackRes(R.string.chat_msg_deleted) }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to delete message") }
+                            }
+                        }
+                    },
+                    onDeleteThread = { threadId ->
+                        if (opsViewModel != null) {
+                            opsViewModel.deleteChatThread(threadId)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.deleteChatThread(context, threadId)
+                                    .onSuccess {
+                                        if (localSelectedChatThreadId == threadId) localSelectedChatThreadId = null
+                                        showSnackRes(R.string.admin_chat_thread_deleted)
+                                    }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to delete thread") }
+                            }
+                        }
+                    },
+                    onResolveReport = { report, removeMessage ->
+                        if (opsViewModel != null) {
+                            opsViewModel.resolveChatReport(report, removeMessage)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.resolveChatReport(context, report, removeMessage)
+                                    .onSuccess {
+                                        showSnackRes(
+                                            if (removeMessage) R.string.admin_chat_report_removed
+                                            else R.string.admin_chat_report_dismissed
+                                        )
+                                    }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update report") }
+                            }
+                        }
+                    },
+                    onSetUserBanned = { targetUid, name, reason, banned ->
+                        if (opsViewModel != null) {
+                            opsViewModel.setUserChatBanned(targetUid, name, reason, banned)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.setUserChatBanned(context, targetUid, name, reason, banned)
+                                    .onSuccess {
+                                        showSnackRes(
+                                            if (banned) R.string.admin_chat_user_muted else R.string.admin_chat_user_unmuted
+                                        )
+                                    }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update mute status") }
+                            }
+                        }
+                    },
                     onStartCall = { calleeId, calleeName, callType ->
-                        pendingOutgoingCall = Triple(calleeId, calleeName, callType)
-                        requestCallPermissions(callType)
+                        if (user == null) {
+                            scope.launch {
+                                val res = snackbarHostState.showSnackbar(
+                                    message = appRes.getString(R.string.call_requires_google_signin),
+                                    actionLabel = appRes.getString(R.string.call_signin_action),
+                                    duration = SnackbarDuration.Long
+                                )
+                                if (res == SnackbarResult.ActionPerformed) {
+                                    onGoogleSignInClicked(
+                                        context = context,
+                                        credentialManager = credentialManager,
+                                        onAuthSuccess = {},
+                                        onAuthError = { msg -> showSnackRaw(msg) },
+                                        scope = scope
+                                    )
+                                }
+                            }
+                        } else {
+                            pendingOutgoingCall = Triple(calleeId, calleeName, callType)
+                            requestCallPermissions(callType)
+                        }
                     },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                3 -> AdminRewardsScreen(
+                AdminTab.REWARDS -> AdminRewardsScreen(
                     redemptionsState = redemptionsState,
                     onUpdateStatus = { redemptionId, status, note ->
-                        opsViewModel.updateRedemptionStatus(redemptionId, status, note)
+                        if (opsViewModel != null) {
+                            opsViewModel.updateRedemptionStatus(redemptionId, status, note)
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.updateRedemptionStatus(context, redemptionId, status, note)
+                                    .onSuccess { showSnackRes(R.string.admin_reward_updated) }
+                                    .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update reward request") }
+                            }
+                        }
                     },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                4 -> AdminStateDashboardScreen(
+                AdminTab.STATE_KPI -> AdminStateDashboardScreen(
                     wasteLogsState = wasteLogsState,
                     reportsState = reportsState,
                     scrapVerificationsState = scrapVerificationsState,
@@ -1354,7 +1517,7 @@ private fun SupervisorDashboardScaffold(
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                5 -> SwachhCommandCenterScreen(
+                AdminTab.COMMAND -> SwachhCommandCenterScreen(
                     reports = allReportsList,
                     dustbins = allDustbinsList,
                     standings = allStandingsList,
@@ -1364,71 +1527,296 @@ private fun SupervisorDashboardScaffold(
                     currentZone = defaultZone,
                     onUpdateDustbinRequestStatus = { reqId, status, note ->
                         scope.launch {
-                            upgradesRepo.updateDustbinRequestStatus(reqId, status, note)
+                            if (user != null) {
+                                upgradesRepo.updateDustbinRequestStatus(reqId, status, note)
+                            } else {
+                                LocalCivicOpsStore.updateDustbinRequestStatus(context, reqId, status, note)
+                            }
                         }
                     },
                     onBroadcastVanLocation = { lat, lon, active, isDemo, ppe, label ->
                         scope.launch {
-                            upgradesRepo.broadcastVanLocation(
-                                driverId = user.uid,
-                                driverName = user.displayName?.ifBlank { "SafaiMitra Driver" } ?: "SafaiMitra Driver",
-                                vehicleLabel = label,
-                                zoneId = defaultZone.id,
-                                latitude = lat,
-                                longitude = lon,
-                                active = active,
-                                isDemoRoute = isDemo,
-                                ppeVerified = ppe
-                            )
+                            if (user != null) {
+                                upgradesRepo.broadcastVanLocation(
+                                    driverId = user.uid,
+                                    driverName = user.displayName?.ifBlank { "SafaiMitra Driver" } ?: "SafaiMitra Driver",
+                                    vehicleLabel = label,
+                                    zoneId = defaultZone.id,
+                                    latitude = lat,
+                                    longitude = lon,
+                                    active = active,
+                                    isDemoRoute = isDemo,
+                                    ppeVerified = ppe
+                                )
+                            } else {
+                                LocalCivicOpsStore.broadcastVanLocation(
+                                    context = context,
+                                    driverName = "SafaiMitra Driver",
+                                    vehicleLabel = label,
+                                    zoneId = defaultZone.id,
+                                    latitude = lat,
+                                    longitude = lon,
+                                    active = active,
+                                    isDemoRoute = isDemo,
+                                    ppeVerified = ppe
+                                )
+                            }
                         }
                     },
                     onPublishDirective = { tier, type, stateName, title, message ->
                         scope.launch {
-                            upgradesRepo.publishNationalDirective(
-                                authorId = user.uid,
-                                authorName = user.displayName?.ifBlank { tier.shortTitleEn } ?: tier.shortTitleEn,
-                                authorTier = tier,
-                                directiveType = type,
-                                targetState = stateName,
-                                targetZoneId = "ALL",
-                                title = title,
-                                message = message
-                            )
+                            if (user != null) {
+                                upgradesRepo.publishNationalDirective(
+                                    authorId = user.uid,
+                                    authorName = user.displayName?.ifBlank { tier.shortTitleEn } ?: tier.shortTitleEn,
+                                    authorTier = tier,
+                                    directiveType = type,
+                                    targetState = stateName,
+                                    targetZoneId = "ALL",
+                                    title = title,
+                                    message = message
+                                )
+                            } else {
+                                LocalCivicOpsStore.publishNationalDirective(
+                                    context = context,
+                                    authorName = tier.shortTitleEn,
+                                    authorTier = tier,
+                                    directiveType = type,
+                                    targetState = stateName,
+                                    targetZoneId = "ALL",
+                                    title = title,
+                                    message = message
+                                )
+                            }
                         }
                     },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 )
-                else -> CollectorsAttendanceScreen(
+                AdminTab.COLLECTORS -> CollectorsAttendanceScreen(
                     collectors = allCollectors,
                     attendanceRecords = attendanceRecords,
                     selectedDateKey = selectedAttendanceDate,
                     onDateKeyChange = { selectedAttendanceDate = it },
                     onSaveCollector = { existingId, name, code, phone, zone, ward, role, shift, active ->
                         scope.launch {
-                            val res = collectorRepo.saveCollector(existingId, name, code, phone, zone, ward, role, shift, active)
-                            if (res.isSuccess) {
-                                snackbarHostState.showSnackbar(appRes.getString(R.string.collectors_saved_toast))
+                            val res = if (user != null) {
+                                collectorRepo.saveCollector(existingId, name, code, phone, zone, ward, role, shift, active)
                             } else {
-                                snackbarHostState.showSnackbar(res.exceptionOrNull()?.message ?: "Save failed")
+                                LocalCivicOpsStore.saveCollector(context, existingId, name, code, phone, zone, ward, role, shift, active)
+                            }
+                            if (res.isSuccess) {
+                                showSnackRes(R.string.collectors_saved_toast)
+                            } else {
+                                showSnackRaw(res.exceptionOrNull()?.message ?: "Save failed")
                             }
                         }
                     },
                     onDeleteCollector = { id ->
-                        scope.launch { collectorRepo.deleteCollector(id) }
+                        scope.launch {
+                            if (user != null) collectorRepo.deleteCollector(id)
+                            else LocalCivicOpsStore.deleteCollector(context, id)
+                        }
                     },
                     onMarkAttendance = { collector, status, note ->
                         scope.launch {
-                            val res = collectorRepo.markAttendance(
-                                collector = collector,
-                                dateKey = selectedAttendanceDate,
-                                status = status,
-                                note = note,
-                                markedByName = user.displayName?.takeIf { it.isNotBlank() } ?: "Supervisor"
-                            )
+                            val res = if (user != null) {
+                                collectorRepo.markAttendance(
+                                    collector = collector,
+                                    dateKey = selectedAttendanceDate,
+                                    status = status,
+                                    note = note,
+                                    markedByName = effectiveAdminName
+                                )
+                            } else {
+                                LocalCivicOpsStore.markAttendance(
+                                    context = context,
+                                    collector = collector,
+                                    dateKey = selectedAttendanceDate,
+                                    status = status,
+                                    note = note,
+                                    markedByName = effectiveAdminName
+                                )
+                            }
                             if (res.isSuccess) {
-                                snackbarHostState.showSnackbar(appRes.getString(R.string.attendance_saved_toast))
+                                showSnackRes(R.string.attendance_saved_toast)
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+                AdminTab.BUSINESSES -> BigBusinessesScreen(
+                    businesses = bigBusinesses,
+                    listings = gcListings,
+                    trades = gcAllTrades,
+                    onSaveBusiness = { existingId, name, sector, code, contact, phone, email, zone, addr, waste, area, status, target, notes, active ->
+                        scope.launch {
+                            val res = if (user != null) {
+                                greenCreditRepo.saveBigBusiness(
+                                    existingId, name, sector, code, contact, phone, email, zone, addr, waste, area, status, target, notes, active
+                                )
+                            } else {
+                                LocalCivicOpsStore.saveBigBusiness(
+                                    context, existingId, name, sector, code, contact, phone, email, zone, addr, waste, area, status, target, notes, active
+                                )
+                            }
+                            showSnackRaw(
+                                if (res.isSuccess) appRes.getString(R.string.biz_saved_toast)
+                                else (res.exceptionOrNull()?.message ?: "Save failed")
+                            )
+                        }
+                    },
+                    onDeleteBusiness = { id ->
+                        scope.launch {
+                            if (user != null) greenCreditRepo.deleteBigBusiness(id)
+                            else LocalCivicOpsStore.deleteBigBusiness(context, id)
+                        }
+                    },
+                    onPostCorporateBuyOrder = { biz, amount, price, note ->
+                        scope.launch {
+                            val res = if (user != null) {
+                                greenCreditRepo.createListing(
+                                    listingType = com.example.model.CreditListingType.BUY,
+                                    creatorName = effectiveAdminName,
+                                    isBusiness = true,
+                                    businessId = biz.id,
+                                    businessName = biz.name,
+                                    zone = NeighborhoodZone.fromRaw(biz.zoneId),
+                                    creditsAmount = amount,
+                                    pricePerCreditInr = price,
+                                    note = note
+                                )
+                            } else {
+                                LocalCivicOpsStore.createGreenCreditListing(
+                                    context = context,
+                                    listingType = com.example.model.CreditListingType.BUY,
+                                    creatorId = effectiveAdminUid,
+                                    creatorName = effectiveAdminName,
+                                    isBusiness = true,
+                                    businessId = biz.id,
+                                    businessName = biz.name,
+                                    zone = NeighborhoodZone.fromRaw(biz.zoneId),
+                                    creditsAmount = amount,
+                                    pricePerCreditInr = price,
+                                    note = note
+                                )
+                            }
+                            showSnackRaw(
+                                if (res.isSuccess) appRes.getString(R.string.gc_toast_listing_created)
+                                else (res.exceptionOrNull()?.message ?: "Post failed")
+                            )
+                        }
+                    },
+                    onBuyListingForBusiness = { offer, biz ->
+                        scope.launch {
+                            val res = if (user != null) {
+                                greenCreditRepo.acceptListing(
+                                    listing = offer,
+                                    actorName = effectiveAdminName,
+                                    asAdminForBusiness = biz
+                                )
+                            } else {
+                                LocalCivicOpsStore.acceptGreenCreditListing(
+                                    context = context,
+                                    listing = offer,
+                                    actorId = effectiveAdminUid,
+                                    actorName = effectiveAdminName,
+                                    asAdminForBusiness = biz
+                                )
+                            }
+                            showSnackRaw(
+                                if (res.isSuccess) appRes.getString(R.string.gc_toast_trade_done)
+                                else (res.exceptionOrNull()?.message ?: "Purchase failed")
+                            )
+                        }
+                    },
+                    onCancelListing = { listingId ->
+                        scope.launch {
+                            if (user != null) greenCreditRepo.cancelListing(listingId)
+                            else LocalCivicOpsStore.cancelGreenCreditListing(context, listingId)
+                        }
+                    },
+                    onSettleTrade = { trade ->
+                        scope.launch {
+                            val res = if (user != null) {
+                                greenCreditRepo.settlePendingCorporateTrade(trade)
+                            } else {
+                                LocalCivicOpsStore.settlePendingCorporateTrade(context, trade)
+                            }
+                            showSnackRaw(
+                                if (res.isSuccess) appRes.getString(R.string.biz_settled_toast)
+                                else (res.exceptionOrNull()?.message ?: "Settlement failed")
+                            )
+                        }
+                    },
+                    onRetireTrade = { tradeId ->
+                        scope.launch {
+                            if (user != null) greenCreditRepo.retireTrade(tradeId)
+                            else LocalCivicOpsStore.retireTrade(context, tradeId)
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+                AdminTab.WORKERS -> ManageWorkersAdminScreen(
+                    onSnackbar = showSnackRaw,
+                    collectors = allCollectors,
+                    liveReports = allReportsList,
+                    onAssignReportToWorker = { report, staffName ->
+                        val nextStatus = if (ReportStatus.fromRaw(report.status).normalized() == ReportStatus.REPORTED) {
+                            ReportStatus.IN_PROGRESS
+                        } else {
+                            ReportStatus.fromRaw(report.status).normalized()
+                        }
+                        if (opsViewModel != null) {
+                            opsViewModel.updateReportDispatch(
+                                report = report,
+                                status = nextStatus,
+                                note = report.resolutionNote,
+                                assignedStaffName = staffName
+                            )
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.updateReportDispatch(
+                                    context = context,
+                                    report = report,
+                                    status = nextStatus,
+                                    resolutionNote = report.resolutionNote,
+                                    staffName = staffName
+                                ).onSuccess {
+                                    showSnackRaw(appRes.getString(R.string.admin_assigned_to_fmt, staffName))
+                                }.onFailure { err ->
+                                    showSnackRaw(err.localizedMessage ?: "Failed to assign report")
+                                }
+                            }
+                        }
+                    },
+                    onMarkReportCleared = { report, staffName ->
+                        val note = report.resolutionNote.ifBlank { "Cleared by supervisor on behalf of $staffName" }
+                        if (opsViewModel != null) {
+                            opsViewModel.updateReportDispatch(
+                                report = report,
+                                status = ReportStatus.CLEANED,
+                                note = note,
+                                assignedStaffName = staffName
+                            )
+                        } else {
+                            scope.launch {
+                                LocalCivicOpsStore.updateReportDispatch(
+                                    context = context,
+                                    report = report,
+                                    status = ReportStatus.CLEANED,
+                                    resolutionNote = note,
+                                    staffName = staffName
+                                ).onSuccess {
+                                    showSnackRes(R.string.admin_msg_report_updated)
+                                }.onFailure { err ->
+                                    showSnackRaw(err.localizedMessage ?: "Failed to update report")
+                                }
                             }
                         }
                     },
@@ -1451,9 +1839,29 @@ private fun SupervisorDashboardScaffold(
             defaultZone = defaultZone,
             broadcastsState = broadcastsState,
             onPublishBroadcast = { zone, title, msg, prio, done ->
-                opsViewModel.publishBroadcast(zone, title, msg, prio, done)
+                if (opsViewModel != null) {
+                    opsViewModel.publishBroadcast(zone, title, msg, prio, done)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.publishBroadcast(context, zone, title, msg, prio)
+                            .onSuccess {
+                                showSnackRes(R.string.admin_broadcast_sent)
+                                done()
+                            }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to send alert") }
+                    }
+                }
             },
-            onDeleteBroadcast = { opsViewModel.deleteBroadcast(it) },
+            onDeleteBroadcast = { id ->
+                if (opsViewModel != null) {
+                    opsViewModel.deleteBroadcast(id)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.deleteBroadcast(context, id)
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to delete alert") }
+                    }
+                }
+            },
             onDismiss = { showAlertSheet = false }
         )
     }
@@ -1461,7 +1869,17 @@ private fun SupervisorDashboardScaffold(
     if (showCommunityModSheet) {
         AdminCommunityModerationSheet(
             postsState = communityPostsState,
-            onDeletePost = { opsViewModel.deleteCommunityPost(it) },
+            onDeletePost = { id ->
+                if (opsViewModel != null) {
+                    opsViewModel.deleteCommunityPost(id)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.deleteCommunityPost(context, id)
+                            .onSuccess { showSnackRes(R.string.msg_community_deleted) }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to remove post") }
+                    }
+                }
+            },
             onDismiss = { showCommunityModSheet = false }
         )
     }
@@ -1471,7 +1889,18 @@ private fun SupervisorDashboardScaffold(
             zone = defaultZone,
             currentSchedule = wardSchedule,
             onSaveSchedule = { zone, window, map, note, done ->
-                opsViewModel.saveWardSchedule(zone, window, map, note, done)
+                if (opsViewModel != null) {
+                    opsViewModel.saveWardSchedule(zone, window, map, note, done)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.saveWardSchedule(context, zone, window, map, note)
+                            .onSuccess {
+                                showSnackRes(R.string.admin_schedule_saved)
+                                done()
+                            }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to save schedule") }
+                    }
+                }
             },
             onDismiss = { showScheduleSheet = false }
         )
@@ -1481,7 +1910,18 @@ private fun SupervisorDashboardScaffold(
         AdminAppSettingsSheet(
             currentSettings = appPublicSettings,
             onSave = { upi, payee, email, org, done ->
-                opsViewModel.saveAppPublicSettings(upi, payee, email, org, done)
+                if (opsViewModel != null) {
+                    opsViewModel.saveAppPublicSettings(upi, payee, email, org, done)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.saveAppPublicSettings(context, upi, payee, email, org)
+                            .onSuccess {
+                                showSnackRes(R.string.admin_settings_saved)
+                                done()
+                            }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to save settings") }
+                    }
+                }
             },
             onDismiss = { showAppSettingsSheet = false }
         )
@@ -1490,8 +1930,28 @@ private fun SupervisorDashboardScaffold(
     if (showOfficialsModSheet) {
         AdminOfficialsModerationSheet(
             officialsState = communityOfficialsState,
-            onToggleVerify = { id, verified -> opsViewModel.setOfficialVerified(id, verified) },
-            onDelete = { id -> opsViewModel.deleteOfficialContact(id) },
+            onToggleVerify = { id, verified ->
+                if (opsViewModel != null) {
+                    opsViewModel.setOfficialVerified(id, verified)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.setOfficialVerified(context, id, verified)
+                            .onSuccess { showSnackRes(R.string.admin_official_updated) }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to update official") }
+                    }
+                }
+            },
+            onDelete = { id ->
+                if (opsViewModel != null) {
+                    opsViewModel.deleteOfficialContact(id)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.deleteOfficialContact(context, id)
+                            .onSuccess { showSnackRes(R.string.admin_official_deleted) }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to delete official") }
+                    }
+                }
+            },
             onDismiss = { showOfficialsModSheet = false }
         )
     }
@@ -1500,7 +1960,19 @@ private fun SupervisorDashboardScaffold(
         AdminScrapVerificationSheet(
             verificationsState = scrapVerificationsState,
             onReview = { request, approved, note ->
-                opsViewModel.reviewScrapVerification(request, approved, note)
+                if (opsViewModel != null) {
+                    opsViewModel.reviewScrapVerification(request, approved, note)
+                } else {
+                    scope.launch {
+                        LocalCivicOpsStore.reviewScrapVerification(context, request, approved, note)
+                            .onSuccess {
+                                showSnackRes(
+                                    if (approved) R.string.admin_scrap_verified_msg else R.string.admin_scrap_rejected_msg
+                                )
+                            }
+                            .onFailure { err -> showSnackRaw(err.localizedMessage ?: "Failed to review scrap verification") }
+                    }
+                }
             },
             onDismiss = { showScrapVerifSheet = false }
         )
@@ -1518,13 +1990,12 @@ private fun SupervisorDashboardScaffold(
                 }
             },
             onInspectReport = { report ->
+                activeTab = AdminTab.REPORTS
                 highlightedReportId = report.id
                 AdminHighPriorityAlertCoordinator.restoreBannerFromReport(report)
             },
             onTokenCopied = {
-                scope.launch {
-                    snackbarHostState.showSnackbar(appRes.getString(R.string.fcm_token_copied))
-                }
+                showSnackRes(R.string.fcm_token_copied)
             },
             onDismiss = { showFcmSheet = false }
         )

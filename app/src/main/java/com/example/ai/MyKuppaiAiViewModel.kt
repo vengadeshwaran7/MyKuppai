@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-private const val TAG = "MyKuppaiAiVM"
+private const val TAG = "NammaKuppaiAiVM"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
 private const val FALLBACK_TIMEOUT_MS = 35_000L
 
@@ -95,11 +95,11 @@ object AiTextFormatter {
     }
 }
 
-class MyKuppaiAiViewModel : ViewModel() {
+class NammaKuppaiAiViewModel : ViewModel() {
 
     private val sharedSystemInstruction = content {
         text(
-            "You are MyKuppai AI Helper for households in Tamil Nadu. " +
+            "You are NammaKuppai AI Helper for households in Tamil Nadu. " +
                 "STRICT RULES: Do NOT start with any greeting (never say Vanakkam, வணக்கம், Hello, or Hi). " +
                 "Do NOT add filler or stray words at the end. Proofread spelling carefully (always spell 'Thermocol' correctly, never 'Theracol'). " +
                 "Keep answers VERY short (max 2 concise lines) in clear, accurate Tamil and English. " +

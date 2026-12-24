@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class LocalGreenBinRepository(
-    private val dao: MyKuppaiDao
+    private val dao: NammaKuppaiDao
 ) {
     fun observeUserProfile(): Flow<UserProfile?> =
         dao.observeProfile().map { it?.toModel() }
@@ -29,7 +29,7 @@ class LocalGreenBinRepository(
         remindersEnabled: Boolean
     ): Result<Unit> {
         return try {
-            val cleanName = displayName.trim().ifBlank { "MyKuppai Resident" }.take(80)
+            val cleanName = displayName.trim().ifBlank { "NammaKuppai Resident" }.take(80)
             val cleanAddress = streetAddress.trim().take(160)
             dao.upsertProfile(
                 UserProfileEntity(

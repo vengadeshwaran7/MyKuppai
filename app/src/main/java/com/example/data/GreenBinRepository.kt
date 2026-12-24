@@ -99,7 +99,7 @@ class GreenBinRepository(
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}"
         return try {
             val uid = requireUserId()
-            val cleanName = displayName.trim().ifBlank { "MyKuppai Resident" }.take(80)
+            val cleanName = displayName.trim().ifBlank { "NammaKuppai Resident" }.take(80)
             val cleanAddress = streetAddress.trim().take(160)
             val docRef = db.collection("users").document(uid)
             docPath = docRef.path
@@ -162,7 +162,7 @@ class GreenBinRepository(
         photoData: String = "",
         voiceNoteData: String = "",
         voiceNoteDurationSec: Int = 0,
-        reporterName: String = "MyKuppai Resident",
+        reporterName: String = "NammaKuppai Resident",
         neighborhoodZone: NeighborhoodZone = NeighborhoodZone.CHENNAI_CENTRAL
     ): Result<Unit> {
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/reports"
@@ -186,7 +186,7 @@ class GreenBinRepository(
                 "Anonymous Resident"
             } else {
                 reporterName.trim().ifBlank {
-                    auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident"
+                    auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident"
                 }.take(80)
             }
 
@@ -364,7 +364,7 @@ class GreenBinRepository(
         return try {
             val uid = requireUserId()
             val cleanName = userName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
             }.take(80)
             val cleanItems = itemsSummary.trim().take(200)
             val cleanAddress = address.trim().take(160)
@@ -493,7 +493,7 @@ class GreenBinRepository(
                 longitude = longitude
             )
             val cleanDesc = "Overflowing ${binType.labelEn}: $binName".take(400)
-            val cleanReporter = reporterName.trim().ifBlank { "MyKuppai Resident" }.take(80)
+            val cleanReporter = reporterName.trim().ifBlank { "NammaKuppai Resident" }.take(80)
 
             val reportRef = db.collection("users").document(uid).collection("reports").document()
             val dispatchRef = db.collection("dispatchReports").document(reportRef.id)
@@ -601,7 +601,7 @@ class GreenBinRepository(
         return try {
             val uid = requireUserId()
             val cleanName = authorName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
             }.take(80)
             val cleanRole = when (authorRole) {
                 "Admin", "Volunteer", "Citizen" -> authorRole
@@ -752,7 +752,7 @@ class GreenBinRepository(
                 if (cleanVoice.isNotEmpty()) "Voice reply" else ""
             }.take(280)
             val cleanName = authorName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
             }.take(80)
             require(cleanText.isNotEmpty()) { "Comment must not be blank." }
 
@@ -827,7 +827,7 @@ class GreenBinRepository(
                 docRef.set(
                     mapOf(
                         "userId" to uid,
-                        "displayName" to (auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident"),
+                        "displayName" to (auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident"),
                         "neighborhoodZone" to NeighborhoodZone.CHENNAI_CENTRAL.id,
                         "streetAddress" to fallbackAddress.trim().take(160),
                         "remindersEnabled" to true,
@@ -881,7 +881,7 @@ class GreenBinRepository(
                 docRef.set(
                     mapOf(
                         "userId" to uid,
-                        "displayName" to (auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident"),
+                        "displayName" to (auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident"),
                         "neighborhoodZone" to NeighborhoodZone.CHENNAI_CENTRAL.id,
                         "streetAddress" to fallbackAddress.trim().take(160),
                         "remindersEnabled" to true,
@@ -987,7 +987,7 @@ class GreenBinRepository(
         var docPath = "leaderboard/${auth.currentUser?.uid ?: "unauthenticated"}"
         return try {
             val uid = requireUserId()
-            val cleanName = standing.displayName.trim().ifBlank { "MyKuppai Resident" }.take(80)
+            val cleanName = standing.displayName.trim().ifBlank { "NammaKuppai Resident" }.take(80)
             val cleanStreet = standing.streetName.trim().take(160)
             val docRef = db.collection("leaderboard").document(uid)
             docPath = docRef.path
@@ -1079,7 +1079,7 @@ class GreenBinRepository(
         return try {
             val uid = requireUserId()
             val cleanSender = senderName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident"
             }.take(80)
             val cleanText = text.trim().take(500)
             val cleanPhoto = photoData.takeIf { it.isNotBlank() && it.length <= 200_000 }.orEmpty()
@@ -1210,7 +1210,7 @@ class GreenBinRepository(
         return try {
             val uid = requireUserId()
             val cleanReason = reason.trim().ifBlank { "Inappropriate content" }.take(200)
-            val cleanReporter = reporterName.trim().ifBlank { "MyKuppai Resident" }.take(80)
+            val cleanReporter = reporterName.trim().ifBlank { "NammaKuppai Resident" }.take(80)
             val preview = when (ChatMessageType.fromRaw(message.messageType)) {
                 ChatMessageType.IMAGE -> if (message.text.isNotBlank()) "Photo: ${message.text}" else "Photo message"
                 ChatMessageType.VOICE -> "Voice note (${message.voiceNoteDurationSec}s)"
@@ -1342,7 +1342,7 @@ class GreenBinRepository(
             val cleanTitle = title.trim().take(80)
             require(cleanTitle.length >= 2) { "Title must be at least 2 characters." }
             val cleanName = ownerName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Resident"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Resident"
             }.take(80)
             val cleanWard = wardOrStreet.trim().take(160)
             val cleanPhoto = photoData.takeIf { it.isNotBlank() && it.length <= 200_000 }.orEmpty()
@@ -1448,7 +1448,7 @@ class GreenBinRepository(
         return try {
             val uid = requireUserId()
             val cleanName = userName.trim().ifBlank {
-                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "MyKuppai Citizen"
+                auth.currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "NammaKuppai Citizen"
             }.take(80)
             val cleanWard = wardOrStreet.trim().take(160)
             val cleanTitle = rewardTitle.trim().take(100)

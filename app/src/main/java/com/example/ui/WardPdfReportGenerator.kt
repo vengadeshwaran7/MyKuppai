@@ -52,7 +52,7 @@ object WardPdfReportGenerator {
                 textSize = 12f
                 isAntiAlias = true
             }
-            canvas.drawText("MyKuppai — Monthly Ward Cleanliness Report", 36f, 50f, titlePaint)
+            canvas.drawText("NammaKuppai — Monthly Ward Cleanliness Report", 36f, 50f, titlePaint)
             canvas.drawText("Area: $wardLabel   |   Generated: $generatedAt", 36f, 80f, subPaint)
 
             val labelPaint = Paint().apply {
@@ -92,7 +92,7 @@ object WardPdfReportGenerator {
                 isAntiAlias = true
             }
             canvas.drawText(
-                "Compiled dynamically from live MyKuppai citizen reports, dustbin status, and verified cleanup records.",
+                "Compiled dynamically from live NammaKuppai citizen reports, dustbin status, and verified cleanup records.",
                 36f,
                 550f,
                 footerPaint
@@ -101,7 +101,7 @@ object WardPdfReportGenerator {
 
             pdf.finishPage(page)
 
-            val outFile = File(context.cacheDir, "MyKuppai_Ward_Report_${System.currentTimeMillis()}.pdf")
+            val outFile = File(context.cacheDir, "NammaKuppai_Ward_Report_${System.currentTimeMillis()}.pdf")
             FileOutputStream(outFile).use { pdf.writeTo(it) }
             pdf.close()
 
@@ -113,7 +113,7 @@ object WardPdfReportGenerator {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/pdf"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "MyKuppai Ward Cleanliness Report — $wardLabel")
+                putExtra(Intent.EXTRA_SUBJECT, "NammaKuppai Ward Cleanliness Report — $wardLabel")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(shareIntent, "Share Ward PDF Report"))

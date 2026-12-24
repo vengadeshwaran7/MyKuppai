@@ -340,7 +340,7 @@ fun ReuseCornerScreen(
                                     val digits = phone.filter { it.isDigit() }
                                     val normalized = if (digits.length == 10) "91$digits" else digits
                                     val msg = URLEncoder.encode(
-                                        "Hi, I saw your free item '$title' on MyKuppai Reuse Corner. Is it still available?",
+                                        "Hi, I saw your free item '$title' on NammaKuppai Reuse Corner. Is it still available?",
                                         "UTF-8"
                                     )
                                     runCatching {

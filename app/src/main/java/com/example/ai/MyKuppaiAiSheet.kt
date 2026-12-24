@@ -76,9 +76,9 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun MyKuppaiAiSheet(
+fun NammaKuppaiAiSheet(
     onDismiss: () -> Unit,
-    aiViewModel: MyKuppaiAiViewModel = viewModel()
+    aiViewModel: NammaKuppaiAiViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

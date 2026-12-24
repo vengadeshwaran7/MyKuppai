@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Sort
@@ -37,10 +38,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -96,6 +100,8 @@ fun AdminReportsScreen(
     onSortModeChange: (SupervisorSortMode) -> Unit,
     highlightedReportId: String? = null,
     onClearHighlight: () -> Unit = {},
+    staffCandidates: List<String> = emptyList(),
+    onAssignStaff: ((DispatchReport, String) -> Unit)? = null,
     onUpdateReport: (DispatchReport, ReportStatus, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -444,6 +450,26 @@ fun AdminReportsScreen(
                                             )
                                         }
 
+                                        if (report.assignedToName.isNotBlank()) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Person,
+                                                    contentDescription = null,
+                                                    tint = AdminNavyPrimary,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Text(
+                                                    text = lStr(R.string.admin_assigned_to_fmt, report.assignedToName),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = AdminNavyPrimary
+                                                )
+                                            }
+                                        }
+
                                         if (report.resolutionNote.isNotBlank()) {
                                             Surface(
                                                 shape = MaterialTheme.shapes.small,
@@ -463,6 +489,42 @@ fun AdminReportsScreen(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
+                                            if (status != ReportStatus.CLEANED && staffCandidates.isNotEmpty() && onAssignStaff != null) {
+                                                var staffMenuExpanded by remember { mutableStateOf(false) }
+                                                Box {
+                                                    OutlinedButton(
+                                                        onClick = { staffMenuExpanded = true },
+                                                        contentPadding = SmallButtonDefaults.CompactPadding,
+                                                        modifier = Modifier
+                                                            .heightIn(min = SmallButtonDefaults.MinHeight)
+                                                            .testTag("supervisor_assign_staff_${report.id}")
+                                                    ) {
+                                                        Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(15.dp))
+                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Text(
+                                                            text = report.assignedToName.ifBlank { lStr(R.string.admin_assign_staff_label) },
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                    DropdownMenu(
+                                                        expanded = staffMenuExpanded,
+                                                        onDismissRequest = { staffMenuExpanded = false }
+                                                    ) {
+                                                        staffCandidates.forEach { staffName ->
+                                                            DropdownMenuItem(
+                                                                text = { Text(staffName) },
+                                                                onClick = {
+                                                                    staffMenuExpanded = false
+                                                                    onClearHighlight()
+                                                                    onAssignStaff(report, staffName)
+                                                                }
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
                                             FilledTonalButton(
                                                 onClick = {
                                                     val waText = formatSupervisorWhatsAppMessage(report)

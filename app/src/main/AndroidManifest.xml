@@ -64,7 +64,7 @@
             android:value="@string/fcm_high_priority_channel_id" />
 
         <service
-            android:name=".admin.MyKuppaiMessagingService"
+            android:name=".admin.NammaKuppaiMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

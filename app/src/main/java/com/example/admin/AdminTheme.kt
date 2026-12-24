@@ -62,7 +62,7 @@ private val AdminDarkColors = darkColorScheme(
 )
 
 @Composable
-fun MyKuppaiAdminTheme(
+fun NammaKuppaiAdminTheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {

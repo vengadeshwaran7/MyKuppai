@@ -61,7 +61,7 @@ import com.example.ui.theme.StreamCompostColor
 import com.example.ui.theme.StreamHazardColor
 import com.example.ui.theme.StreamRecyclingColor
 
-private const val CHALLENGE_PREFS = "mykuppai_challenges"
+private const val CHALLENGE_PREFS = "nammakuppai_challenges"
 private const val CHALLENGE_KEY = "done_challenge_ids"
 
 private data class LocalChallengeItem(
@@ -324,7 +324,7 @@ fun SeasonalChallengesScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            val shareText = "${lStr(item.titleRes)} — ${lStr(item.descRes)} ($wardLabel) #MyKuppai"
+                            val shareText = "${lStr(item.titleRes)} — ${lStr(item.descRes)} ($wardLabel) #NammaKuppai"
                             IconButton(
                                 onClick = { CivicMediaHelper.shareCivicTextToWhatsApp(context, shareText) }
                             ) {
